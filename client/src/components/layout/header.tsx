@@ -45,8 +45,8 @@ export default function Header() {
               28WH <span className="text-secondary">.news</span>
             </button>
             
-            {/* Desktop Navigation - Categories */}
-            <div className="hidden lg:flex space-x-4">
+            {/* Desktop Navigation - Categories - Disabled */}
+            {/* <div className="hidden lg:flex space-x-4">
               {categories.slice(0, 5).map((category) => {
                 const isActive = location === category.path || 
                                 (category.path === "/" && location === "/");
@@ -75,7 +75,7 @@ export default function Header() {
                   </Link>
                 );
               })}
-            </div>
+            </div> */}
           </div>
 
           {/* Right Side */}
@@ -98,9 +98,9 @@ export default function Header() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="relative h-10 w-10 rounded-full" data-testid="button-user-menu">
-                    {(user as UserType) && (user as UserType).profileImageUrl ? (
+                    {(user as any) && (user as any).profileImageUrl ? (
                       <img 
-                        src={(user as UserType).profileImageUrl} 
+                        src={(user as any).profileImageUrl || ''} 
                         alt="Profile" 
                         className="w-full h-full rounded-full object-cover"
                       />
@@ -114,12 +114,12 @@ export default function Header() {
                 <DropdownMenuContent className="w-56" align="end">
                   <div className="flex items-center justify-start gap-2 p-2">
                     <div className="flex flex-col space-y-1 leading-none">
-                      {user && (user as UserType).firstName && (
-                        <p className="font-medium">{(user as UserType).firstName} {(user as UserType).lastName || ''}</p>
+                      {user && (user as any).firstName && (
+                        <p className="font-medium">{(user as any).firstName} {(user as any).lastName || ''}</p>
                       )}
-                      {user && (user as UserType).email && (
+                      {user && (user as any).email && (
                         <p className="w-[200px] truncate text-sm text-muted-foreground">
-                          {(user as UserType).email}
+                          {(user as any).email}
                         </p>
                       )}
                     </div>
