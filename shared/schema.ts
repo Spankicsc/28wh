@@ -49,6 +49,7 @@ export const articles = pgTable("articles", {
   published: boolean("published").default(false),
   views: integer("views").default(0),
   likes: integer("likes").default(0),
+  sourceUrl: text("source_url"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

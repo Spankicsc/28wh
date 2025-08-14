@@ -39,7 +39,7 @@ export default function ArticleCard({ article }: ArticleCardProps) {
           {article.summary}
         </p>
         
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between mb-3">
           <div className="flex items-center space-x-2">
             <div className="w-8 h-8 magazine-gradient rounded-full flex items-center justify-center">
               <span className="text-white font-medium text-xs">
@@ -60,6 +60,22 @@ export default function ArticleCard({ article }: ArticleCardProps) {
             </span>
           </div>
         </div>
+        
+        {/* Source Link */}
+        {article.sourceUrl && (
+          <div className="pt-3 border-t border-gray-100">
+            <a 
+              href={article.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="text-xs text-primary hover:text-primary/80 transition-colors font-medium"
+              data-testid={`link-source-${article.id}`}
+            >
+              Ver fuente original →
+            </a>
+          </div>
+        )}
       </div>
     </article>
   );

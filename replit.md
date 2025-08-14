@@ -28,7 +28,7 @@ Preferred communication style: Simple, everyday language.
 The application uses three main tables:
 - **Sessions**: Mandatory table for Replit Auth session storage with JSON session data
 - **Users**: User profiles with email, names, and profile images linked to Replit Auth
-- **Articles**: Content storage with title, summary, content, images, categories, publication status, and engagement metrics (views, likes)
+- **Articles**: Content storage with title, summary, content, images, categories, publication status, engagement metrics (views, likes), and source URLs for original news sources
 
 ### Authentication & Authorization
 - **Provider**: Replit OpenID Connect with automatic user provisioning
@@ -41,6 +41,19 @@ The application uses three main tables:
 - **Categories**: Flexible categorization system for content organization
 - **Publishing Workflow**: Draft and published states with controlled visibility
 - **Engagement Tracking**: View counts and like functionality with real-time updates
+- **Source Attribution**: All articles include links to original sources for transparency and credibility
+
+### Current Content
+The application now features 9 real news articles from the health industry focused on women's health initiatives:
+1. **MSD y OPS**: $1M project for maternal mortality reduction in Honduras and Peru (paho.org)
+2. **Pro Mujer y Pfizer**: Cancer screening program with 10,000+ mammographies (oncologia.mx)
+3. **Roche XProject**: Initiative to close gaps in women's health (marquitorodriguez.blogspot.com)
+4. **Twenty Eight Women's Health**: 2025 forum and awards program (topmanagement.com.mx)
+5. **3M**: "25 Women in Science" program for STEM advancement (news.3m.com.mx)
+6. **Merck & UN Women**: "Chicas con Futuro" oncology leadership program (forbesargentina.com)
+7. **Merck**: "Mexicanas ConCiencia" research scholarships in Germany (factorenergetico.mx)
+8. **GSK**: Women's Leadership Initiative achieving 50% female management (noticiasneo.com)
+9. **AstraZeneca**: 61% female staff and 63% female leadership in Central America (revistasumma.com)
 
 ## External Dependencies
 

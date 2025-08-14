@@ -2,10 +2,16 @@ import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import CommercialBanner from "@/components/ui/commercial-banner";
 import Newsletter from "@/components/ui/newsletter";
+import ArticleCard from "@/components/ui/article-card";
 import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
+import { Article } from "@shared/schema";
 
 export default function Landing() {
   // Show landing page without authentication checks for now
+  const { data: articles, isLoading: articlesLoading } = useQuery<Article[]>({
+    queryKey: ["/api/articles"],
+  });
 
   return (
     <div className="min-h-screen bg-magazine-gray-50">
@@ -116,6 +122,66 @@ export default function Landing() {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Articles Preview Section */}
+      <section className="py-16 bg-magazine-gray-50">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-heading font-bold text-magazine-gray-900 mb-4">
+              Últimas Noticias de <span className="magazine-gradient-text">Salud Femenina</span>
+            </h2>
+            <p className="text-xl text-magazine-neutral">
+              Noticias reales de la industria de la salud con fuentes verificadas
+            </p>
+          </div>
+          
+          {articlesLoading ? (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="bg-white rounded-2xl shadow-lg overflow-hidden">
+                  <div className="w-full h-48 bg-gray-200 animate-pulse"></div>
+                  <div className="p-6">
+                    <div className="h-4 bg-gray-200 rounded animate-pulse mb-3"></div>
+                    <div className="h-6 bg-gray-200 rounded animate-pulse mb-3"></div>
+                    <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : articles && articles.length > 0 ? (
+            <>
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {articles.slice(0, 6).map((article) => (
+                  <ArticleCard key={article.id} article={article} />
+                ))}
+              </div>
+              <div className="text-center mt-12">
+                <Button 
+                  onClick={() => window.location.href = "/api/login"}
+                  className="magazine-gradient text-white px-8 py-3 text-lg font-medium hover:shadow-lg transition-all"
+                  data-testid="button-login-articles"
+                >
+                  Ver todos los artículos
+                </Button>
+              </div>
+            </>
+          ) : (
+            <div className="text-center py-16">
+              <div className="w-24 h-24 magazine-gradient rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg className="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/>
+                </svg>
+              </div>
+              <h3 className="text-2xl font-heading font-semibold text-magazine-gray-900 mb-4">
+                Próximamente nuevos artículos
+              </h3>
+              <p className="text-magazine-neutral mb-8">
+                Estamos preparando contenido increíble para ti.
+              </p>
+            </div>
+          )}
         </div>
       </section>
 

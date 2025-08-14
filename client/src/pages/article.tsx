@@ -176,6 +176,24 @@ export default function ArticlePage() {
             />
           </div>
 
+          {/* Source Link */}
+          {article.sourceUrl && (
+            <div className="mt-8 p-4 bg-gradient-to-r from-primary/5 to-secondary/5 rounded-xl border border-primary/10">
+              <p className="text-sm text-magazine-neutral mb-2">
+                <strong>Fuente original:</strong>
+              </p>
+              <a 
+                href={article.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:text-primary/80 transition-colors font-medium text-sm underline decoration-primary/30 hover:decoration-primary/60"
+                data-testid="link-source"
+              >
+                {article.sourceUrl}
+              </a>
+            </div>
+          )}
+
           {/* Article Actions */}
           <div className="mt-12 pt-8 border-t border-gray-200">
             <div className="flex items-center justify-between">
