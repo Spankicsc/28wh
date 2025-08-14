@@ -491,7 +491,7 @@ export class NewsExtractor {
             sourceUrl: rssArticle.url,
             mediaName: rssArticle.source,
             authorId: this.getAuthorId(rssArticle.source),
-            published: true,
+            published: false,
             views: Math.floor(Math.random() * 500) + 50,
             likes: Math.floor(Math.random() * 100) + 10,
             createdAt: new Date(),
