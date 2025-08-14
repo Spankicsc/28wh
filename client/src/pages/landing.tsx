@@ -1,6 +1,7 @@
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import CommercialBanner from "@/components/ui/commercial-banner";
+import CategoryNav from "@/components/ui/category-nav";
 import Newsletter from "@/components/ui/newsletter";
 import ArticleCard from "@/components/ui/article-card";
 import { Button } from "@/components/ui/button";
@@ -17,119 +18,112 @@ export default function Landing() {
     <div className="min-h-screen bg-magazine-gray-50">
       <Header />
       <CommercialBanner />
+      <CategoryNav />
       
-      {/* Featured Article Section */}
-      <section className="py-12">
+      {/* Featured Article Section - Compact */}
+      <section className="py-8">
         <div className="container mx-auto px-4">
           {articlesLoading ? (
-            <div className="grid lg:grid-cols-2 gap-8 items-center">
+            <div className="grid lg:grid-cols-2 gap-6 items-center max-w-5xl mx-auto">
               <div>
-                <div className="h-8 bg-gray-200 rounded animate-pulse mb-4 w-32"></div>
-                <div className="h-12 bg-gray-200 rounded animate-pulse mb-6"></div>
-                <div className="h-6 bg-gray-200 rounded animate-pulse mb-4"></div>
-                <div className="h-6 bg-gray-200 rounded animate-pulse mb-8"></div>
-                <div className="h-12 bg-gray-200 rounded animate-pulse w-48"></div>
+                <div className="h-6 bg-gray-200 rounded animate-pulse mb-3 w-32"></div>
+                <div className="h-8 bg-gray-200 rounded animate-pulse mb-4"></div>
+                <div className="h-4 bg-gray-200 rounded animate-pulse mb-3"></div>
+                <div className="h-10 bg-gray-200 rounded animate-pulse w-40"></div>
               </div>
-              <div className="w-full h-96 bg-gray-200 rounded-2xl animate-pulse"></div>
+              <div className="w-full h-64 bg-gray-200 rounded-xl animate-pulse"></div>
             </div>
           ) : articles && articles.length > 0 ? (
-            <div className="max-w-4xl mx-auto">
-              {/* Header with category and source */}
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-3">
+            <div className="grid lg:grid-cols-2 gap-8 items-center max-w-5xl mx-auto">
+              {/* Content */}
+              <div className="order-2 lg:order-1">
+                {/* Header with category and source */}
+                <div className="flex items-center gap-3 mb-3">
                   <span className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium">
                     {articles[0].category}
                   </span>
                   <span className="text-magazine-neutral text-sm">
                     {articles[0].mediaName || 'Editor'}
                   </span>
+                  <span className="text-sm text-magazine-neutral">
+                    {articles[0].createdAt ? new Date(articles[0].createdAt).toLocaleDateString('es-ES', { 
+                      day: 'numeric', 
+                      month: 'long'
+                    }) : 'Hoy'}
+                  </span>
                 </div>
-                <div className="text-sm text-magazine-neutral">
-                  {articles[0].createdAt ? new Date(articles[0].createdAt).toLocaleDateString('es-ES', { 
-                    day: 'numeric', 
-                    month: 'long',
-                    year: 'numeric'
-                  }) : 'Hoy'}
+
+                {/* Title */}
+                <h1 className="text-2xl lg:text-3xl font-heading font-bold text-magazine-gray-900 mb-4 leading-tight">
+                  {articles[0].title}
+                </h1>
+
+                {/* Summary */}
+                <p className="text-magazine-neutral mb-6 leading-relaxed line-clamp-3">
+                  {articles[0].summary}
+                </p>
+
+                {/* Stats and action */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-1">
+                      <svg className="w-4 h-4 text-magazine-neutral" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                      </svg>
+                      <span className="text-sm text-magazine-neutral">{articles[0].views}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <svg className="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                      </svg>
+                      <span className="text-sm text-magazine-neutral">{articles[0].likes}</span>
+                    </div>
+                  </div>
+                  <Button 
+                    onClick={() => window.location.href = `/articles/${articles[0].id}`}
+                    className="magazine-gradient text-white px-4 py-2 text-sm font-medium hover:shadow-lg transition-all"
+                    data-testid="button-read-featured"
+                  >
+                    Leer más
+                  </Button>
                 </div>
               </div>
 
-              {/* Main title */}
-              <h1 className="text-4xl lg:text-6xl font-heading font-bold text-magazine-gray-900 mb-6 leading-tight text-center">
-                {articles[0].title}
-              </h1>
-
-              {/* Summary */}
-              <p className="text-xl text-magazine-neutral mb-8 leading-relaxed text-center max-w-3xl mx-auto">
-                {articles[0].summary}
-              </p>
-
               {/* Featured image */}
-              <div className="relative mb-8">
+              <div className="relative order-1 lg:order-2">
                 <img 
                   src={articles[0].imageUrl} 
                   alt={articles[0].title}
-                  className="rounded-2xl shadow-2xl w-full h-auto"
+                  className="rounded-xl shadow-lg w-full h-64 object-cover"
                 />
                 {articles[0].sourceUrl && (
                   <a 
                     href={articles[0].sourceUrl} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="absolute bottom-4 right-4 bg-white/90 backdrop-blur-sm p-3 rounded-xl shadow-lg hover:bg-white transition-colors"
+                    className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-sm p-2 rounded-lg shadow-md hover:bg-white transition-colors"
                   >
-                    <div className="flex items-center gap-2">
-                      <svg className="w-4 h-4 text-magazine-neutral" fill="currentColor" viewBox="0 0 24 24">
+                    <div className="flex items-center gap-1">
+                      <svg className="w-3 h-3 text-magazine-neutral" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z"/>
                       </svg>
-                      <span className="text-xs text-magazine-neutral">Fuente original</span>
+                      <span className="text-xs text-magazine-neutral">Fuente</span>
                     </div>
                   </a>
                 )}
               </div>
-
-              {/* Article content */}
-              <div className="prose prose-lg max-w-none mb-8">
-                <p className="text-lg text-magazine-gray-700 leading-relaxed first-letter:text-7xl first-letter:font-bold first-letter:text-primary first-letter:mr-3 first-letter:float-left first-letter:leading-none first-letter:mt-2">
-                  {articles[0].content}
-                </p>
-              </div>
-
-              {/* Stats and action */}
-              <div className="flex items-center justify-between pt-8 border-t border-gray-200">
-                <div className="flex items-center gap-6">
-                  <div className="flex items-center gap-2">
-                    <svg className="w-5 h-5 text-magazine-neutral" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
-                    </svg>
-                    <span className="text-sm text-magazine-neutral">{articles[0].views} vistas</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <svg className="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                    </svg>
-                    <span className="text-sm text-magazine-neutral">{articles[0].likes} me gusta</span>
-                  </div>
-                </div>
-                <Button 
-                  onClick={() => window.location.href = `/articles/${articles[0].id}`}
-                  className="magazine-gradient text-white px-6 py-2 text-sm font-medium hover:shadow-lg transition-all"
-                  data-testid="button-read-featured"
-                >
-                  Ver artículo completo
-                </Button>
-              </div>
             </div>
           ) : (
-            <div className="text-center py-16">
-              <div className="w-24 h-24 magazine-gradient rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <div className="text-center py-12">
+              <div className="w-16 h-16 magazine-gradient rounded-full flex items-center justify-center mx-auto mb-3">
+                <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/>
                 </svg>
               </div>
-              <h3 className="text-2xl font-heading font-semibold text-magazine-gray-900 mb-4">
+              <h3 className="text-xl font-heading font-semibold text-magazine-gray-900 mb-2">
                 Cargando noticia principal
               </h3>
-              <p className="text-magazine-neutral mb-8">
+              <p className="text-magazine-neutral">
                 Preparando el contenido más reciente para ti.
               </p>
             </div>
@@ -139,14 +133,14 @@ export default function Landing() {
 
 
 
-      {/* Articles Preview Section */}
-      <section className="py-16 bg-magazine-gray-50">
+      {/* Articles Preview Section - Compact */}
+      <section className="py-12 bg-magazine-gray-50">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-heading font-bold text-magazine-gray-900 mb-4">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-heading font-bold text-magazine-gray-900 mb-3">
               Últimas Noticias de <span className="magazine-gradient-text">Salud Femenina</span>
             </h2>
-            <p className="text-xl text-magazine-neutral">
+            <p className="text-lg text-magazine-neutral">
               Noticias reales de la industria de la salud con fuentes verificadas
             </p>
           </div>
@@ -171,10 +165,10 @@ export default function Landing() {
                   <ArticleCard key={article.id} article={article} />
                 ))}
               </div>
-              <div className="text-center mt-12">
+              <div className="text-center mt-8">
                 <Button 
                   onClick={() => window.location.href = "/api/login"}
-                  className="magazine-gradient text-white px-8 py-3 text-lg font-medium hover:shadow-lg transition-all"
+                  className="magazine-gradient text-white px-6 py-2 text-base font-medium hover:shadow-lg transition-all"
                   data-testid="button-login-articles"
                 >
                   Ver todos los artículos
