@@ -12,18 +12,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-
-interface User {
-  profileImageUrl?: string;
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-}
+import { useAuth } from "@/hooks/useAuth";
+import type { User as UserType } from "@shared/schema";
 
 export default function Header() {
-  // Temporarily disable authentication
-  const user = null as User | null;
-  const isAuthenticated = false;
+  const { user, isAuthenticated } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [location] = useLocation();
 
@@ -105,9 +98,9 @@ export default function Header() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="relative h-10 w-10 rounded-full" data-testid="button-user-menu">
-                    {user && user.profileImageUrl ? (
+                    {(user as UserType) && (user as UserType).profileImageUrl ? (
                       <img 
-                        src={user.profileImageUrl} 
+                        src={(user as UserType).profileImageUrl} 
                         alt="Profile" 
                         className="w-full h-full rounded-full object-cover"
                       />
@@ -121,12 +114,12 @@ export default function Header() {
                 <DropdownMenuContent className="w-56" align="end">
                   <div className="flex items-center justify-start gap-2 p-2">
                     <div className="flex flex-col space-y-1 leading-none">
-                      {user && user.firstName && (
-                        <p className="font-medium">{user.firstName} {user.lastName || ''}</p>
+                      {user && (user as UserType).firstName && (
+                        <p className="font-medium">{(user as UserType).firstName} {(user as UserType).lastName || ''}</p>
                       )}
-                      {user && user.email && (
+                      {user && (user as UserType).email && (
                         <p className="w-[200px] truncate text-sm text-muted-foreground">
-                          {user.email}
+                          {(user as UserType).email}
                         </p>
                       )}
                     </div>
