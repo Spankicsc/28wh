@@ -189,9 +189,7 @@ export default function Landing() {
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-heading font-bold text-magazine-gray-900 mb-4">
-              ¿Por qué elegir 28WH News?
-            </h2>
+            <h2 className="text-4xl font-heading font-bold text-magazine-gray-900 mb-4">28WH.News</h2>
             <p className="text-xl text-magazine-neutral">
               La plataforma de noticias diseñada especialmente para ti
             </p>
