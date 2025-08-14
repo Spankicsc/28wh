@@ -436,6 +436,7 @@ export class NewsExtractor {
             category: this.categorizeNews(rssArticle.title, rssArticle.description || ''),
             imageUrl: rssArticle.imageUrl,
             sourceUrl: rssArticle.url,
+            mediaName: rssArticle.source,
             authorId: this.getAuthorId(rssArticle.source),
             published: true,
             views: Math.floor(Math.random() * 500) + 50,
