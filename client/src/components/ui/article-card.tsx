@@ -5,6 +5,18 @@ interface ArticleCardProps {
   article: Article;
 }
 
+// Función para limpiar texto markdown del summary
+function cleanMarkdownText(text: string): string {
+  return text
+    .replace(/!\[.*?\]\(.*?\)/g, '') // Remover imágenes markdown ![alt](url)
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Convertir enlaces [text](url) a solo text
+    .replace(/\*\*(.*?)\*\*/g, '$1') // Remover negritas **text**
+    .replace(/\*(.*?)\*/g, '$1') // Remover cursivas *text*
+    .replace(/#{1,6}\s+/g, '') // Remover headers # ## ###
+    .replace(/\n+/g, ' ') // Convertir saltos de línea a espacios
+    .trim();
+}
+
 export default function ArticleCard({ article }: ArticleCardProps) {
   const handleClick = () => {
     window.location.href = `/article/${article.id}`;
@@ -36,7 +48,7 @@ export default function ArticleCard({ article }: ArticleCardProps) {
         </h3>
         
         <p className="text-magazine-neutral text-sm mb-4 line-clamp-3">
-          {article.summary}
+          {cleanMarkdownText(article.summary)}
         </p>
         
         <div className="flex items-center justify-between mb-3">

@@ -7,6 +7,18 @@ import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { Article } from "@shared/schema";
 
+// Función para limpiar texto markdown del summary
+function cleanMarkdownText(text: string): string {
+  return text
+    .replace(/!\[.*?\]\(.*?\)/g, '') // Remover imágenes markdown ![alt](url)
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Convertir enlaces [text](url) a solo text
+    .replace(/\*\*(.*?)\*\*/g, '$1') // Remover negritas **text**
+    .replace(/\*(.*?)\*/g, '$1') // Remover cursivas *text*
+    .replace(/#{1,6}\s+/g, '') // Remover headers # ## ###
+    .replace(/\n+/g, ' ') // Convertir saltos de línea a espacios
+    .trim();
+}
+
 export default function Landing() {
   // Show landing page without authentication checks for now
   const { data: articles, isLoading: articlesLoading } = useQuery<Article[]>({
@@ -57,7 +69,7 @@ export default function Landing() {
 
                 {/* Summary */}
                 <p className="text-magazine-neutral mb-6 leading-relaxed line-clamp-3">
-                  {articles[0].summary}
+                  {cleanMarkdownText(articles[0].summary)}
                 </p>
 
                 {/* Stats and action */}
