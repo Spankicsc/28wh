@@ -19,6 +19,33 @@ export class NewsExtractor {
 
   private objectStorageService = new ObjectStorageService();
 
+  // Verificar si una URL está accesible
+  async verifyUrl(url: string): Promise<boolean> {
+    try {
+      const response = await fetch(url, {
+        method: 'HEAD',
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; NewsBot/1.0)'
+        },
+        signal: AbortSignal.timeout(5000) // 5 second timeout
+      });
+      return response.ok;
+    } catch (error) {
+      console.log(`URL verification failed for ${url}:`, error);
+      return false;
+    }
+  }
+
+  // Limpiar URL a dominio base si la específica no funciona
+  fallbackToBaseDomain(url: string): string {
+    try {
+      const urlObj = new URL(url);
+      return `${urlObj.protocol}//${urlObj.hostname}/`;
+    } catch {
+      return url;
+    }
+  }
+
   // Extract image from news article URL
   async extractImageFromNewsUrl(url: string): Promise<string | null> {
     try {
