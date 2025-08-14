@@ -1,4 +1,4 @@
-import bannerGif from "@assets/ban_1_1755199780417.gif";
+import bannerGif from "@assets/ban_3_1755200684720.gif";
 
 export default function CommercialBanner() {
   return (
