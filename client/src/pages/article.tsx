@@ -8,6 +8,29 @@ import { Button } from "@/components/ui/button";
 import { Article } from "@shared/schema";
 import { ArrowLeft, Eye, Heart } from "lucide-react";
 
+// Función para limpiar texto markdown del summary
+function cleanMarkdownText(text: string): string {
+  return text
+    .replace(/!\[.*?\]\(.*?\)/g, '') // Remover imágenes markdown ![alt](url)
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Convertir enlaces [text](url) a solo text
+    .replace(/\*\*(.*?)\*\*/g, '$1') // Remover negritas **text**
+    .replace(/\*(.*?)\*/g, '$1') // Remover cursivas *text*
+    .replace(/#{1,6}\s+/g, '') // Remover headers # ## ###
+    .replace(/\n+/g, ' ') // Convertir saltos de línea a espacios
+    .trim();
+}
+
+// Función para limpiar contenido manteniendo saltos de línea
+function cleanMarkdownContent(text: string): string {
+  return text
+    .replace(/!\[.*?\]\(.*?\)/g, '') // Remover imágenes markdown ![alt](url)
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Convertir enlaces [text](url) a solo text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // Convertir negritas a HTML
+    .replace(/\*(.*?)\*/g, '<em>$1</em>') // Convertir cursivas a HTML
+    .replace(/#{1,6}\s+/g, '') // Remover headers # ## ###
+    .trim();
+}
+
 export default function ArticlePage() {
   const { id } = useParams<{ id: string }>();
   const { toast } = useToast();
@@ -164,7 +187,7 @@ export default function ArticlePage() {
               Resumen del artículo
             </h2>
             <p className="text-magazine-neutral leading-relaxed text-lg">
-              {article.summary}
+              {cleanMarkdownText(article.summary)}
             </p>
           </div>
 
@@ -172,7 +195,7 @@ export default function ArticlePage() {
           <div className="prose prose-lg max-w-none">
             <div 
               className="text-magazine-gray-900 leading-relaxed"
-              dangerouslySetInnerHTML={{ __html: article.content.replace(/\n/g, '<br>') }}
+              dangerouslySetInnerHTML={{ __html: cleanMarkdownContent(article.content).replace(/\n/g, '<br>') }}
             />
           </div>
 
