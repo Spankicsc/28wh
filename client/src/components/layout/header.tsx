@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Menu, User, LogOut } from "lucide-react";
@@ -13,13 +14,19 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
-import type { User as UserType } from "@shared/schema";
+import type { User as UserType, Article } from "@shared/schema";
 import logoRosa from "@assets/logo-rosa_1755209696436.png";
 
 export default function Header() {
   const { user, isAuthenticated } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [location] = useLocation();
+
+  // Fetch latest articles for the news ticker
+  const { data: latestArticles } = useQuery<Article[]>({
+    queryKey: ["/api/articles"],
+    select: (data) => data?.slice(0, 5) || [], // Get only the 5 most recent articles
+  });
 
   const categories = [
     { name: "Todas", path: "/", count: 12 },
@@ -34,6 +41,32 @@ export default function Header() {
 
   return (
     <header className="bg-white shadow-md sticky top-0 z-50">
+      {/* News ticker */}
+      {latestArticles && latestArticles.length > 0 && (
+        <div className="bg-primary text-white py-2 overflow-hidden">
+          <div className="container mx-auto px-4">
+            <div className="flex items-center">
+              <span className="text-sm font-medium mr-4 bg-white text-primary px-3 py-1 rounded-full">
+                ÚLTIMAS NOTICIAS
+              </span>
+              <div className="flex-1 overflow-hidden">
+                <div className="animate-scroll flex whitespace-nowrap">
+                  {latestArticles.map((article, index) => (
+                    <span 
+                      key={article.id} 
+                      className="text-sm mr-12 cursor-pointer hover:text-gray-200 transition-colors"
+                      onClick={() => window.location.href = `/article/${article.id}`}
+                    >
+                      {article.title}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      
       <div className="container mx-auto px-4">
         <nav className="flex items-center justify-between py-4">
           {/* Logo */}

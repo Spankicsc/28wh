@@ -170,6 +170,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete article from admin panel
+  app.delete('/api/admin/articles/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const article = await storage.getArticle(id);
+      if (!article) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+      
+      await storage.deleteArticle(id);
+      res.json({ message: "Article deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting article:", error);
+      res.status(500).json({ message: "Failed to delete article" });
+    }
+  });
+
   // Clear all articles (temporary debug endpoint)
   app.delete('/api/articles/clear', async (req, res) => {
     try {

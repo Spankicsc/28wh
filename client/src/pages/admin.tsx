@@ -4,7 +4,7 @@ import { Article } from "@shared/schema";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
-import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw } from "lucide-react";
+import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw, Trash2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -81,8 +81,36 @@ export default function Admin() {
     },
   });
 
+  const deleteArticleMutation = useMutation({
+    mutationFn: async (articleId: string) => {
+      const response = await apiRequest('DELETE', `/api/admin/articles/${articleId}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
+      toast({
+        title: "Artículo eliminado",
+        description: "El artículo ha sido eliminado exitosamente",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error al eliminar",
+        description: "No se pudo eliminar el artículo. Inténtalo de nuevo.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleTogglePublished = (articleId: string) => {
     togglePublishedMutation.mutate(articleId);
+  };
+
+  const handleDeleteArticle = (articleId: string) => {
+    if (window.confirm('¿Estás seguro de que quieres eliminar este artículo? Esta acción no se puede deshacer.')) {
+      deleteArticleMutation.mutate(articleId);
+    }
   };
 
   if (authLoading) {
@@ -313,6 +341,23 @@ export default function Admin() {
                       data-testid={`button-preview-${article.id}`}
                     >
                       Ver
+                    </Button>
+                    
+                    <Button
+                      onClick={() => handleDeleteArticle(article.id)}
+                      disabled={deleteArticleMutation.isPending}
+                      variant="destructive"
+                      className="px-4 py-2 text-sm"
+                      data-testid={`button-delete-${article.id}`}
+                    >
+                      {deleteArticleMutation.isPending ? (
+                        <Clock className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <>
+                          <Trash2 className="w-4 h-4 mr-1" />
+                          Eliminar
+                        </>
+                      )}
                     </Button>
                   </div>
                 </div>
