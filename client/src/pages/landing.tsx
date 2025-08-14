@@ -17,7 +17,6 @@ export default function Landing() {
     <div className="min-h-screen bg-magazine-gray-50">
       <Header />
       <CommercialBanner />
-      
       {/* Featured Article Section - Compact */}
       <section className="py-8">
         <div className="container mx-auto px-4">
@@ -128,15 +127,12 @@ export default function Landing() {
           )}
         </div>
       </section>
-
-
-
       {/* Articles Preview Section - Compact */}
       <section className="py-12 bg-magazine-gray-50">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8">
             <h2 className="text-3xl font-heading font-bold text-magazine-gray-900 mb-3">
-              Últimas Noticias de <span className="magazine-gradient-text">Salud Femenina</span>
+              Últimas Noticias de <span className="magazine-gradient-text">Noticias</span>
             </h2>
             <p className="text-lg text-magazine-neutral">
               Noticias reales de la industria de la salud con fuentes verificadas
@@ -190,9 +186,7 @@ export default function Landing() {
           )}
         </div>
       </section>
-
       <Newsletter />
-      
       {/* Features Section - Moved above footer */}
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4">
@@ -244,7 +238,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-      
       <Footer />
     </div>
   );
