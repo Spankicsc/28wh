@@ -47,8 +47,7 @@ export default function ArticleCard({ article }: ArticleCardProps) {
               </span>
             </div>
             <span className="text-sm font-medium text-magazine-gray-900">
-              {article.authorId === 'consultorsalud-mexico' ? 'ConsultorSalud México' : 
-               article.authorId === 'google-news-mexico' ? 'Google News México' : 'Editor'}
+              {article.mediaName || 'Editor'}
             </span>
           </div>
           

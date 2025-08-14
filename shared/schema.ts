@@ -50,6 +50,7 @@ export const articles = pgTable("articles", {
   views: integer("views").default(0),
   likes: integer("likes").default(0),
   sourceUrl: text("source_url"),
+  mediaName: varchar("media_name", { length: 200 }),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

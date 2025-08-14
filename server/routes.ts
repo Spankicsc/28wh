@@ -268,6 +268,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           imageUrl: "https://mexico.fabtechexpo.com/content/dam/informa/fabtech-mexico/es/images/mujeres-fabtech-2025-banner.jpg",
           sourceUrl: "https://mexico.fabtechexpo.com/es/noticias/mujeres-fabtech-2025-un-espacio-para-visibilizar-inspirar-y-transformar-la-industria",
           category: "Industria",
+          mediaName: "FABTECH México",
           createdAt: new Date('2025-08-10')
         },
         {
@@ -277,6 +278,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           imageUrl: "https://criteriohidalgo.com/wp-content/uploads/2024/07/cemex-mujeres-construccion.jpg",
           sourceUrl: "https://criteriohidalgo.com/noticias/hidalgo/empoderamiento-femenino-en-la-industria-de-materiales-para-la-construccion-el-caso-de-cemex",
           category: "Industria",
+          mediaName: "Criterio Hidalgo",
           createdAt: new Date('2025-08-08')
         },
         {
@@ -286,6 +288,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           imageUrl: "https://aleteo.com.mx/wp-content/uploads/2025/03/spotify-equal-day-mexico-2025.jpg",
           sourceUrl: "https://aleteo.com.mx/2025/03/06/equal-day-de-spotify-mexico-2025-celebrando-el-talento-femenino/",
           category: "Cultura",
+          mediaName: "Aleteo",
           createdAt: new Date('2025-03-14')
         },
         {
@@ -295,6 +298,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           imageUrl: "https://24-horas.mx/wp-content/uploads/2025/01/mujeres-lideres-mexico-2025.jpg",
           sourceUrl: "https://24-horas.mx/vida/24-mujeres-lideres-e-influyentes-en-mexico-2025/",
           category: "Liderazgo",
+          mediaName: "24-horas.mx",
           createdAt: new Date('2025-08-15')
         },
         {
@@ -304,6 +308,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           imageUrl: "https://www.milenio.com/uploads/media/2024/07/15/avon-mexico-empoderamiento-femenino.jpg",
           sourceUrl: "https://www.milenio.com/negocios/financial-times/avon-busca-empoderar-a-mas-mujeres",
           category: "Empresa",
+          mediaName: "Milenio",
           createdAt: new Date('2025-08-06')
         }
       ];
@@ -320,6 +325,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           category: article.category,
           sourceUrl: article.sourceUrl,
           authorId: "google-news-mexico",
+          mediaName: article.mediaName,
           published: true,
           views: Math.floor(Math.random() * 300) + 25,
           likes: Math.floor(Math.random() * 75) + 5,
@@ -487,6 +493,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           imageUrl: "https://consultorsalud.com.mx/wp-content/uploads/2025/08/Dietas-saludables-y-sostenibles-podrian-prevenir-hasta-92-mil-muertes-en-Mexico-segun-estudio-de-modelado.jpg",
           sourceUrl: "https://consultorsalud.com.mx/dietas-prevenir-92-mil-muertes-mexico/",
           category: "Salud",
+          mediaName: "ConsultorSalud México",
           createdAt: new Date('2025-08-05')
         },
         {
@@ -496,6 +503,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           imageUrl: "https://consultorsalud.com.mx/wp-content/uploads/2025/08/Pacientes-y-familiares-marcharon-en-Mexico-por-desabasto-de-medicamentos-en-hospitales-publicos.jpg",
           sourceUrl: "https://consultorsalud.com.mx/mexico-desabasto-de-medicamentos/",
           category: "Salud",
+          mediaName: "ConsultorSalud México",
           createdAt: new Date('2025-08-07')
         },
         {
@@ -505,6 +513,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           imageUrl: "https://consultorsalud.com.mx/wp-content/uploads/2025/08/Mexico-avanza-hacia-un-sistema-unico-de-salud-acuerdos-clave-en-la-2a-Reunion-del-CONASABI-2025.jpg",
           sourceUrl: "https://consultorsalud.com.mx/mexico-sistema-unico-salud-reunion-conasabi/",
           category: "Salud",
+          mediaName: "ConsultorSalud México",
           createdAt: new Date('2025-08-09')
         },
         {
@@ -514,6 +523,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           imageUrl: "https://consultorsalud.com.mx/wp-content/uploads/2025/08/Plan-Mexico-impulsa-a-la-industria-farmaceutica-con-inversion-historica-de-12-mil-250-mdp.jpg",
           sourceUrl: "https://consultorsalud.com.mx/plan-mexico-impulsa-industria-farmaceutica/",
           category: "Salud",
+          mediaName: "ConsultorSalud México",
           createdAt: new Date('2025-08-11')
         },
         {
@@ -523,6 +533,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           imageUrl: "https://consultorsalud.com.mx/wp-content/uploads/2025/08/Mexico-sera-sede-del-STS-Forum-para-America-Latina-y-el-Caribe-en-diciembre-de-2025.jpg",
           sourceUrl: "https://consultorsalud.com.mx/mexico-sts-forum-america-latina-caribe/",
           category: "Ciencia",
+          mediaName: "ConsultorSalud México",
           createdAt: new Date('2025-08-13')
         },
         {
@@ -532,6 +543,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           imageUrl: "https://consultorsalud.com.mx/wp-content/uploads/2025/08/Protocolo-Nacional-de-Atencion-Medica-de-los-Primeros-1000-Dias-Mexico-fortalece-su-enfoque-preventivo-en-salud-publica.jpg",
           sourceUrl: "https://consultorsalud.com.mx/protocolo-nacional-primeros-1000-dias/",
           category: "Salud",
+          mediaName: "ConsultorSalud México",
           createdAt: new Date('2025-08-14')
         }
       ];
@@ -548,6 +560,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           category: article.category,
           sourceUrl: article.sourceUrl,
           authorId: "consultorsalud-mexico",
+          mediaName: article.mediaName,
           published: true,
           views: Math.floor(Math.random() * 500) + 50,
           likes: Math.floor(Math.random() * 100) + 10,
