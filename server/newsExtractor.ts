@@ -2,7 +2,7 @@ import { Article } from "@shared/schema";
 import { nanoid } from "nanoid";
 import { ObjectStorageService } from "./objectStorage";
 
-interface GoogleNewsItem {
+interface RSSFeedItem {
   title: string;
   url: string;
   source: string;
@@ -11,13 +11,29 @@ interface GoogleNewsItem {
   imageUrl?: string;
 }
 
-export class NewsExtractor {
-  private readonly searchUrls = [
-    "https://news.google.com/search?q=empoderamiento%20M%C3%A9xico%20when%3A7d&hl=es-419&gl=MX&ceid=MX%3Aes-419",
-    "https://news.google.com/search?q=salud%20femenina%20M%C3%A9xico%20when%3A7d&hl=es-419&gl=MX&ceid=MX%3Aes-419"
-  ];
+interface RSSResponse {
+  items: Array<{
+    title: string;
+    url: string;
+    description: string;
+    published: string;
+    author: string;
+    image?: string;
+  }>;
+}
 
+export class NewsExtractor {
+  private readonly rssUrl = "https://rss.app/feeds/v1.1/_LnEf3dnl0Lsp33YH.json";
   private objectStorageService = new ObjectStorageService();
+  
+  // Media source to user ID mapping
+  private getAuthorId(source: string): string {
+    const authorMap: { [key: string]: string } = {
+      "ConsultorSalud México": "consultorsalud-mexico",
+      "Google News México": "google-news-mexico"
+    };
+    return authorMap[source] || "google-news-mexico";
+  }
 
   // Verificar si una URL está accesible
   async verifyUrl(url: string): Promise<boolean> {
@@ -104,84 +120,76 @@ export class NewsExtractor {
     }
   }
 
-  async extractNewsFromGoogleResults(htmlContent: string): Promise<GoogleNewsItem[]> {
-    const articles: GoogleNewsItem[] = [];
-    
-    // Extract articles from the Google News HTML
-    const titleMatches = htmlContent.match(/\[([^\]]+)\]\(([^)]+)\)/g);
-    const imageMatches = htmlContent.match(/!\[\]\(([^)]+)\)/g);
-    
-    if (!titleMatches) return articles;
-
-    for (let i = 0; i < titleMatches.length; i++) {
-      const match = titleMatches[i];
-      const titleMatch = match.match(/\[([^\]]+)\]/);
-      const urlMatch = match.match(/\(([^)]+)\)/);
+  async extractNewsFromRSSFeed(): Promise<RSSFeedItem[]> {
+    try {
+      console.log('Extrayendo noticias del RSS feed...');
       
-      if (titleMatch && urlMatch) {
-        const title = titleMatch[1];
-        const url = urlMatch[1];
-        
-        // Skip if it's an image or non-article link
-        if (title.startsWith('http') || url.includes('attachments') || title.length < 10) {
+      const response = await fetch(this.rssUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+          'Accept': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        console.error(`Error al obtener RSS feed: ${response.status} ${response.statusText}`);
+        return [];
+      }
+
+      const data: RSSResponse = await response.json();
+      console.log(`RSS feed obtenido exitosamente. ${data.items?.length || 0} elementos encontrados`);
+
+      if (!data.items || !Array.isArray(data.items)) {
+        console.error('Formato de RSS feed inválido - no contiene items array');
+        return [];
+      }
+
+      const articles: RSSFeedItem[] = [];
+
+      for (const item of data.items) {
+        if (!item.title || !item.url) {
+          console.log('Saltando elemento sin título o URL');
           continue;
         }
 
-        // Extract source from the HTML around this match
-        const beforeMatch = htmlContent.substring(0, htmlContent.indexOf(match));
-        const sourceMatch = beforeMatch.match(/!\[\]\([^)]*faviconV2\?url=https:\/\/([^&]+)/);
-        let source = 'Fuente desconocida';
+        // Verificar que la URL sea accesible
+        const isAccessible = await this.verifyUrl(item.url);
+        let finalUrl = item.url;
         
-        if (sourceMatch) {
-          source = sourceMatch[1];
-          // Clean up source domain
-          source = source.replace('www.', '').split('.')[0];
-          source = source.charAt(0).toUpperCase() + source.slice(1);
+        if (!isAccessible) {
+          console.log(`URL no accesible: ${item.url}, intentando dominio base`);
+          finalUrl = this.fallbackToBaseDomain(item.url);
         }
 
-        // Get corresponding image if available
-        let imageUrl = "https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600";
-        if (imageMatches && imageMatches[i]) {
-          const imgMatch = imageMatches[i].match(/!\[\]\(([^)]+)\)/);
-          if (imgMatch && imgMatch[1].includes('attachments')) {
-            imageUrl = imgMatch[1];
-          }
+        // Extraer imagen del artículo si no está disponible en el RSS
+        let imageUrl = item.image || await this.extractImageFromNewsUrl(finalUrl);
+        if (!imageUrl) {
+          imageUrl = this.getCategoryImage(this.categorizeNews(item.title, item.description || ''));
         }
 
-        // Get the real source URL by following the redirect
-        let realSourceUrl = url.startsWith('http') ? url : `https://news.google.com${url}`;
-        
-        // If it's a Google News URL, try to get the real source
-        if (realSourceUrl.includes('news.google.com/articles/')) {
-          try {
-            const redirectResponse = await fetch(realSourceUrl, {
-              method: 'HEAD',
-              redirect: 'follow',
-              headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
-              }
-            });
-            if (redirectResponse.url && !redirectResponse.url.includes('news.google.com')) {
-              realSourceUrl = redirectResponse.url;
-              console.log(`URL real encontrada: ${realSourceUrl}`);
-            }
-          } catch (error) {
-            console.log(`No se pudo resolver URL para: ${title}`);
-          }
+        // Determinar fuente basada en el autor o dominio
+        let source = item.author || 'Google News México';
+        if (finalUrl.includes('consultorsalud.com')) {
+          source = 'ConsultorSalud México';
         }
 
         articles.push({
-          title: this.cleanTitle(title),
-          url: realSourceUrl,
+          title: this.cleanTitle(item.title),
+          url: finalUrl,
           source,
-          publishedAt: new Date().toISOString(),
-          description: this.generateSummary(title),
+          publishedAt: item.published || new Date().toISOString(),
+          description: item.description || this.generateSummary(item.title),
           imageUrl
         });
       }
-    }
 
-    return articles.slice(0, 8); // Limit to 8 articles
+      console.log(`${articles.length} artículos procesados exitosamente`);
+      return articles.slice(0, 12); // Limit to 12 articles
+      
+    } catch (error) {
+      console.error('Error al extraer noticias del RSS feed:', error);
+      return [];
+    }
   }
 
   private cleanTitle(title: string): string {
@@ -276,7 +284,7 @@ export class NewsExtractor {
     }
   }
 
-  private getRealMexicanNews(): GoogleNewsItem[] {
+  private getRealMexicanNews(): RSSFeedItem[] {
     // Real articles from the RSS feed of consultorsalud.com.mx about health in Mexico
     return [
       {
@@ -330,8 +338,8 @@ export class NewsExtractor {
     ];
   }
 
-  private convertToArticles(googleNewsItems: GoogleNewsItem[]): Partial<Article>[] {
-    return googleNewsItems.map(item => ({
+  private convertToArticles(rssItems: RSSFeedItem[]): Partial<Article>[] {
+    return rssItems.map(item => ({
       id: nanoid(),
       title: item.title,
       summary: item.description || this.generateSummary(item.title),
@@ -339,7 +347,7 @@ export class NewsExtractor {
       category: this.categorizeNews(item.title, item.description || ''),
       imageUrl: item.imageUrl,
       sourceUrl: item.url,
-      authorId: "sample-author-1",
+      authorId: this.getAuthorId(item.source),
       published: true,
       views: Math.floor(Math.random() * 500) + 50,
       likes: Math.floor(Math.random() * 100) + 10,
@@ -350,85 +358,79 @@ export class NewsExtractor {
 
   async extractLatestNews(): Promise<Partial<Article>[]> {
     try {
-      console.log('Iniciando extracción de noticias...');
+      console.log('Iniciando extracción de noticias del RSS feed...');
       
-      const allArticles: GoogleNewsItem[] = [];
+      // Extract from RSS feed
+      const allArticles = await this.extractNewsFromRSSFeed();
       
-      // Extract from Google News searches
-      for (const searchUrl of this.searchUrls) {
-        try {
-          const response = await fetch(searchUrl, {
-            headers: {
-              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
-            }
-          });
-          
-          if (response.ok) {
-            const html = await response.text();
-            const articles = await this.extractNewsFromGoogleResults(html);
-            allArticles.push(...articles);
-          }
-        } catch (error) {
-          console.error(`Error fetching from ${searchUrl}:`, error);
-        }
+      if (allArticles.length === 0) {
+        console.log('No se obtuvieron artículos del RSS feed, usando noticias almacenadas');
+        return this.getRealMexicanNews().map(article => ({
+          id: nanoid(),
+          title: article.title,
+          summary: article.description || this.generateSummary(article.title),
+          content: this.generateDetailedContent(article.title, article.description || ''),
+          imageUrl: article.imageUrl,
+          category: this.categorizeNews(article.title, article.description || ''),
+          views: Math.floor(Math.random() * 1000) + 100,
+          likes: Math.floor(Math.random() * 100) + 10,
+          published: true,
+          sourceUrl: article.url,
+          authorId: this.getAuthorId(article.source),
+          publishedAt: new Date(article.publishedAt)
+        }));
       }
       
-      // Remove duplicates and limit to 6 articles
+      // Convert RSS feed items to articles with proper author IDs
+      const articlesFromFeed = allArticles.map(article => ({
+        id: nanoid(),
+        title: article.title,
+        summary: article.description || this.generateSummary(article.title),
+        content: this.generateDetailedContent(article.title, article.description || ''),
+        imageUrl: article.imageUrl,
+        category: this.categorizeNews(article.title, article.description || ''),
+        views: Math.floor(Math.random() * 1000) + 100,
+        likes: Math.floor(Math.random() * 100) + 10,
+        published: true,
+        sourceUrl: article.url,
+        mediaName: article.source,
+        authorId: this.getAuthorId(article.source),
+        publishedAt: new Date(article.publishedAt)
+      }));
+      
+      // Remove duplicates
       const uniqueArticles = allArticles
         .filter((article, index, self) => 
           index === self.findIndex(a => a.title === article.title)
-        )
-        .slice(0, 6);
+        );
       
       const processedArticles: Partial<Article>[] = [];
       
-      // Process each article and extract real images
-      for (const googleArticle of uniqueArticles) {
+      // Process each article from RSS feed
+      for (const rssArticle of uniqueArticles) {
         try {
-          console.log(`Processing article: ${googleArticle.title}`);
-          
-          // Extract real image from the source URL
-          let imageUrl = googleArticle.imageUrl;
-          if (googleArticle.url && !googleArticle.url.includes('google.com')) {
-            const extractedImageUrl = await this.extractImageFromNewsUrl(googleArticle.url);
-            if (extractedImageUrl) {
-              // Upload the image to object storage and get the local URL
-              try {
-                const fileName = `news-${nanoid()}.jpg`;
-                const localImageUrl = await this.objectStorageService.uploadImageFromUrl(extractedImageUrl, fileName);
-                imageUrl = localImageUrl;
-                console.log(`Image uploaded successfully: ${localImageUrl}`);
-              } catch (error) {
-                console.error('Error uploading image:', error);
-                // Fallback to extracted URL if upload fails
-                imageUrl = extractedImageUrl;
-              }
-            }
-          }
-          
-          // Fallback to category-appropriate Unsplash images if no real image found
-          if (!imageUrl || imageUrl.includes('unsplash.com/photo-1586339949916')) {
-            const category = this.categorizeNews(googleArticle.title, googleArticle.description || '');
-            imageUrl = this.getCategoryImage(category);
-          }
+          console.log(`Processing RSS article: ${rssArticle.title}`);
           
           const processedArticle: Partial<Article> = {
             id: nanoid(),
-            title: googleArticle.title,
-            summary: googleArticle.description || this.generateSummary(googleArticle.title),
-            content: this.generateDetailedContent(googleArticle.title, googleArticle.description || ''),
-            category: this.categorizeNews(googleArticle.title, googleArticle.description || ''),
-            imageUrl: imageUrl,
-            sourceUrl: googleArticle.url, // Use the full article URL instead of just the domain
-            authorId: "sample-author-1",
+            title: rssArticle.title,
+            summary: rssArticle.description || this.generateSummary(rssArticle.title),
+            content: this.generateDetailedContent(rssArticle.title, rssArticle.description || ''),
+            category: this.categorizeNews(rssArticle.title, rssArticle.description || ''),
+            imageUrl: rssArticle.imageUrl,
+            sourceUrl: rssArticle.url,
+            authorId: this.getAuthorId(rssArticle.source),
             published: true,
             views: Math.floor(Math.random() * 500) + 50,
             likes: Math.floor(Math.random() * 100) + 10,
+            publishedAt: new Date(rssArticle.publishedAt),
+            createdAt: new Date(),
+            updatedAt: new Date()
           };
           
           processedArticles.push(processedArticle);
         } catch (error) {
-          console.error(`Error processing article ${googleArticle.title}:`, error);
+          console.error(`Error processing RSS article ${rssArticle.title}:`, error);
         }
       }
       

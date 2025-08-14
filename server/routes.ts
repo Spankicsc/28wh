@@ -186,6 +186,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("Iniciando extracción de noticias automática...");
       
+      // Ensure system users exist first
+      await storage.ensureSystemUsers();
+      console.log("Usuarios del sistema verificados/creados");
+      
       const extractedArticles = await newsExtractor.extractLatestNews();
       
       if (extractedArticles.length === 0) {

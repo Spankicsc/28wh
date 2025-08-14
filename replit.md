@@ -44,29 +44,27 @@ The application uses three main tables:
 - **Source Attribution**: All articles include links to original sources for transparency and credibility
 
 ### Current Content
-The application now features 12 real news articles from two authenticated sources:
+The application features real news articles from authenticated RSS feeds with system for automatic content updates:
 
-**ConsultorSalud México (6 articles)** - Health industry news:
-1. **Dietas saludables y sostenibles**: Study shows dietary changes could prevent 92,000 deaths in Mexico (consultorsalud.com.mx)
-2. **Desabasto de medicamentos**: Patients and families march for medicine shortages in public hospitals (consultorsalud.com.mx)
-3. **Sistema único de salud**: Mexico advances toward unified health system with CONASABI 2025 agreements (consultorsalud.com.mx)
-4. **Plan México farmacéutico**: Historic $12.25 billion peso investment in pharmaceutical industry (consultorsalud.com.mx)
-5. **STS Forum 2025**: Mexico will host Science, Technology and Society Forum for Latin America and Caribbean (consultorsalud.com.mx)
-6. **Protocolo 1000 Días**: National Medical Care Protocol strengthens preventive health approach (consultorsalud.com.mx)
+**RSS Feed Integration**:
+- Primary RSS feed: https://rss.app/feeds/v1.1/_LnEf3dnl0Lsp33YH.json
+- Automatic article extraction and processing with image verification
+- System users created for media attribution: "ConsultorSalud México" and "Google News México"
+- Foreign key constraints resolved with proper author ID mapping
 
-**Google News México (6 articles)** - Women empowerment in Mexican industry:
-1. **XVI Conferencia Regional sobre la Mujer**: Latin America and Caribbean Women's Conference 2025 in Mexico City
-2. **Mujeres FABTECH 2025**: Transforming the metalworking industry through women empowerment
-3. **CEMEX**: 97% increase in women participation in technical and operational roles
-4. **EQUAL Day Spotify México 2025**: Celebrating female talent in the music industry
-5. **24 mujeres líderes México 2025**: Recognition of the most influential women leaders
-6. **Avon México**: 60 years empowering women economically in Mexico
+**Content Sources**:
+- Health industry news from ConsultorSalud México
+- Women empowerment and industry news from various Mexican sources
+- Pharmaceutical industry developments and policy changes
+- Science, technology and healthcare innovation articles
 
 **Content Features**:
+- Dynamic RSS feed processing with fallback content
 - All articles ordered by publication date (newest first) with authentic timestamps
-- Dynamic media source display: "ConsultorSalud México" or "Google News México" based on article author
-- Verified source URLs with HTTP 200 responses ensuring authentic links
-- Comprehensive coverage: health industry + women empowerment in Mexican industry
+- Dynamic media source display based on article source
+- Verified source URLs ensuring authentic links to original content
+- Comprehensive coverage: health industry + women empowerment + pharmaceutical industry
+- Automatic duplicate removal and content categorization
 
 ## External Dependencies
 

@@ -133,6 +133,37 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return article;
   }
+
+  // Ensure system users exist for media sources
+  async ensureSystemUsers(): Promise<{ [key: string]: string }> {
+    const systemUsers = [
+      {
+        id: "consultorsalud-mexico",
+        email: "noticias@consultorsalud.com.mx",
+        firstName: "ConsultorSalud",
+        lastName: "México"
+      },
+      {
+        id: "google-news-mexico", 
+        email: "news@google.com.mx",
+        firstName: "Google News",
+        lastName: "México"
+      }
+    ];
+
+    const userIds: { [key: string]: string } = {};
+
+    for (const userData of systemUsers) {
+      try {
+        await this.upsertUser(userData);
+        userIds[userData.firstName + " " + userData.lastName] = userData.id;
+      } catch (error) {
+        console.error(`Error creating system user ${userData.firstName} ${userData.lastName}:`, error);
+      }
+    }
+
+    return userIds;
+  }
 }
 
 export const storage = new DatabaseStorage();
