@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Menu, User, LogOut } from "lucide-react";
+import { Link, useLocation } from "wouter";
+import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,18 +13,29 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
+interface User {
+  profileImageUrl?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+}
+
 export default function Header() {
   // Temporarily disable authentication
-  const user = null;
+  const user = null as User | null;
   const isAuthenticated = false;
   const [searchQuery, setSearchQuery] = useState("");
+  const [location] = useLocation();
 
-  const navigation = [
-    { name: "Inicio", href: "/" },
-    { name: "Tendencias", href: "/#" },
-    { name: "Lifestyle", href: "/#" },
-    { name: "Belleza", href: "/#" },
-    { name: "Moda", href: "/#" },
+  const categories = [
+    { name: "Todas", path: "/", count: 12 },
+    { name: "Salud", path: "/categoria/Salud", count: 5 },
+    { name: "Industria", path: "/categoria/Industria", count: 2 },
+    { name: "Liderazgo", path: "/categoria/Liderazgo", count: 1 },
+    { name: "Empresa", path: "/categoria/Empresa", count: 1 },
+    { name: "Cultura", path: "/categoria/Cultura", count: 1 },
+    { name: "Empoderamiento", path: "/categoria/Empoderamiento", count: 1 },
+    { name: "Ciencia", path: "/categoria/Ciencia", count: 1 },
   ];
 
   return (
@@ -39,18 +52,36 @@ export default function Header() {
               28WH <span className="text-secondary">news</span>
             </button>
             
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex space-x-6">
-              {navigation.map((item) => (
-                <a
-                  key={item.name}
-                  href={item.href}
-                  className="text-magazine-gray-900 hover:text-primary transition-colors font-medium"
-                  data-testid={`link-nav-${item.name.toLowerCase()}`}
-                >
-                  {item.name}
-                </a>
-              ))}
+            {/* Desktop Navigation - Categories */}
+            <div className="hidden lg:flex space-x-4">
+              {categories.slice(0, 5).map((category) => {
+                const isActive = location === category.path || 
+                                (category.path === "/" && location === "/");
+                
+                return (
+                  <Link
+                    key={category.name}
+                    href={category.path}
+                    className={cn(
+                      "inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium transition-all",
+                      isActive
+                        ? "bg-primary text-white"
+                        : "text-magazine-gray-900 hover:text-primary hover:bg-primary/5"
+                    )}
+                    data-testid={`link-category-${category.name.toLowerCase()}`}
+                  >
+                    <span>{category.name}</span>
+                    <span className={cn(
+                      "px-1.5 py-0.5 rounded-full text-xs",
+                      isActive
+                        ? "bg-white/20 text-white"
+                        : "bg-magazine-gray-100 text-magazine-neutral"
+                    )}>
+                      {category.count}
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           </div>
 
@@ -142,16 +173,19 @@ export default function Header() {
                     />
                   </div>
                   
-                  {/* Mobile Navigation */}
-                  {navigation.map((item) => (
-                    <a
-                      key={item.name}
-                      href={item.href}
-                      className="text-magazine-gray-900 hover:text-primary transition-colors font-medium py-2"
-                      data-testid={`link-mobile-${item.name.toLowerCase()}`}
+                  {/* Mobile Navigation - Categories */}
+                  {categories.map((category) => (
+                    <Link
+                      key={category.name}
+                      href={category.path}
+                      className="text-magazine-gray-900 hover:text-primary transition-colors font-medium py-2 flex items-center justify-between"
+                      data-testid={`link-mobile-${category.name.toLowerCase()}`}
                     >
-                      {item.name}
-                    </a>
+                      <span>{category.name}</span>
+                      <span className="px-2 py-1 bg-magazine-gray-100 text-magazine-neutral rounded-full text-xs">
+                        {category.count}
+                      </span>
+                    </Link>
                   ))}
                 </div>
               </SheetContent>
