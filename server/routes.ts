@@ -237,6 +237,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Extract news from custom RSS feed
+  app.post("/api/extract-custom-rss", isAuthenticated, async (req, res) => {
+    try {
+      const { rssUrl } = req.body;
+      
+      if (!rssUrl) {
+        return res.status(400).json({ message: "URL del RSS es requerida" });
+      }
+
+      console.log(`Iniciando extracción de RSS personalizado desde: ${rssUrl}`);
+      
+      // Ensure system users exist first
+      await storage.ensureSystemUsers();
+      console.log("Usuarios del sistema verificados/creados");
+      
+      const extractedArticles = await newsExtractor.extractFromCustomRss(rssUrl);
+      
+      if (extractedArticles.length === 0) {
+        return res.status(404).json({ message: "No se encontraron noticias en el RSS proporcionado" });
+      }
+
+      // Save extracted articles to storage
+      const savedArticles = [];
+      for (const articleData of extractedArticles) {
+        try {
+          const article = await storage.createArticle(articleData as any);
+          savedArticles.push(article);
+        } catch (error) {
+          console.error("Error guardando artículo del RSS personalizado:", error);
+        }
+      }
+
+      res.json({ 
+        message: `Se extrajeron y guardaron ${savedArticles.length} noticias del RSS personalizado`,
+        articles: savedArticles 
+      });
+    } catch (error) {
+      console.error("Error en extracción de RSS personalizado:", error);
+      res.status(500).json({ 
+        message: "Error al extraer noticias del RSS personalizado", 
+        error: error instanceof Error ? error.message : String(error) 
+      });
+    }
+  });
+
   // Test image extraction from real news sources
   app.post("/api/test-image-extraction", async (req, res) => {
     try {

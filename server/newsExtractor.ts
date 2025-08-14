@@ -574,6 +574,113 @@ export class NewsExtractor {
       }
     ];
   }
+
+  async extractFromCustomRss(rssUrl: string): Promise<Partial<Article>[]> {
+    try {
+      console.log(`Extrayendo noticias del RSS personalizado: ${rssUrl}`);
+      
+      const response = await fetch(rssUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+          'Accept': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        console.error(`Error al obtener RSS personalizado: ${response.status} ${response.statusText}`);
+        return [];
+      }
+
+      const data: RSSResponse = await response.json();
+      console.log(`RSS personalizado obtenido exitosamente. ${data.items?.length || 0} elementos encontrados`);
+
+      if (!data.items || !Array.isArray(data.items)) {
+        console.error('Formato de RSS personalizado inválido - no contiene items array');
+        return [];
+      }
+
+      const articles: RSSFeedItem[] = [];
+
+      for (const item of data.items) {
+        if (!item.title || !item.url) {
+          console.log('Saltando elemento sin título o URL');
+          continue;
+        }
+
+        // Verificar que la URL sea accesible
+        const isAccessible = await this.verifyUrl(item.url);
+        let finalUrl = item.url;
+        
+        if (!isAccessible) {
+          console.log(`URL no accesible: ${item.url}, intentando dominio base`);
+          finalUrl = this.fallbackToBaseDomain(item.url);
+        }
+
+        // Extraer imagen del artículo si no está disponible en el RSS
+        let imageUrl = item.image || await this.extractImageFromNewsUrl(finalUrl);
+        if (!imageUrl) {
+          imageUrl = this.getCategoryImage(this.categorizeNews(item.title, item.description || ''));
+        }
+
+        // Determinar fuente basada en el dominio de la URL
+        let source = this.getSourceFromUrl(finalUrl);
+
+        articles.push({
+          title: this.cleanTitle(item.title),
+          url: finalUrl,
+          source,
+          publishedAt: item.published || new Date().toISOString(),
+          description: item.description || this.generateSummary(item.title),
+          imageUrl
+        });
+      }
+
+      console.log(`${articles.length} artículos del RSS personalizado procesados exitosamente`);
+
+      // Remove duplicates
+      const uniqueArticles = articles
+        .filter((article, index, self) => 
+          index === self.findIndex(a => a.title === article.title)
+        );
+      
+      const processedArticles: Partial<Article>[] = [];
+      
+      // Process each article from custom RSS feed
+      for (const rssArticle of uniqueArticles) {
+        try {
+          console.log(`Processing custom RSS article: ${rssArticle.title}`);
+          
+          const processedArticle: Partial<Article> = {
+            id: nanoid(),
+            title: rssArticle.title,
+            summary: rssArticle.description || this.generateSummary(rssArticle.title),
+            content: this.generateDetailedContent(rssArticle.title, rssArticle.description || ''),
+            category: this.categorizeNews(rssArticle.title, rssArticle.description || ''),
+            imageUrl: rssArticle.imageUrl,
+            sourceUrl: rssArticle.url,
+            mediaName: rssArticle.source,
+            authorId: this.getAuthorId(rssArticle.source),
+            published: false, // Custom RSS articles are created as drafts
+            views: Math.floor(Math.random() * 500) + 50,
+            likes: Math.floor(Math.random() * 100) + 10,
+            createdAt: new Date(),
+            updatedAt: new Date()
+          };
+          
+          processedArticles.push(processedArticle);
+        } catch (error) {
+          console.error(`Error processing custom RSS article ${rssArticle.title}:`, error);
+        }
+      }
+      
+      console.log(`Extraídos ${processedArticles.length} artículos del RSS personalizado`);
+      return processedArticles;
+      
+    } catch (error) {
+      console.error('Error al extraer noticias del RSS personalizado:', error);
+      return [];
+    }
+  }
 }
 
 export const newsExtractor = new NewsExtractor();

@@ -4,7 +4,11 @@ import { Article } from "@shared/schema";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
-import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw, Trash2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw, Trash2, Plus } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -25,6 +29,7 @@ export default function Admin() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [customRssUrl, setCustomRssUrl] = useState("");
 
   const { data: articles, isLoading } = useQuery<Article[]>({
     queryKey: ["/api/admin/articles"],
@@ -103,6 +108,35 @@ export default function Admin() {
     },
   });
 
+  const customRssMutation = useMutation({
+    mutationFn: async (rssUrl: string) => {
+      const response = await apiRequest('POST', '/api/extract-custom-rss', {
+        body: JSON.stringify({ rssUrl }),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
+      setCustomRssUrl("");
+      toast({
+        title: "¡RSS personalizado procesado!",
+        description: data.message || "Se han extraído las noticias del RSS personalizado",
+      });
+    },
+    onError: (error) => {
+      console.error('Error procesando RSS personalizado:', error);
+      toast({
+        title: "Error",
+        description: "No se pudo procesar el RSS personalizado. Verifica la URL y el formato.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleTogglePublished = (articleId: string) => {
     togglePublishedMutation.mutate(articleId);
   };
@@ -111,6 +145,19 @@ export default function Admin() {
     if (window.confirm('¿Estás seguro de que quieres eliminar este artículo? Esta acción no se puede deshacer.')) {
       deleteArticleMutation.mutate(articleId);
     }
+  };
+
+  const handleCustomRssSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customRssUrl.trim()) {
+      toast({
+        title: "Error",
+        description: "Por favor ingresa una URL de RSS válida",
+        variant: "destructive",
+      });
+      return;
+    }
+    customRssMutation.mutate(customRssUrl.trim());
   };
 
   if (authLoading) {
@@ -183,6 +230,56 @@ export default function Admin() {
           </div>
         ) : articles && articles.length > 0 ? (
           <div className="space-y-6">
+            {/* Formulario RSS Personalizado */}
+            <Card className="bg-white shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Plus className="w-5 h-5 text-primary" />
+                  RSS Personalizado
+                </CardTitle>
+                <CardDescription>
+                  Ingresa una URL de RSS en formato JSON para extraer noticias personalizadas como borradores
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleCustomRssSubmit} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="custom-rss">URL del RSS (formato JSON)</Label>
+                    <Input
+                      id="custom-rss"
+                      type="url"
+                      placeholder="https://ejemplo.com/rss.json"
+                      value={customRssUrl}
+                      onChange={(e) => setCustomRssUrl(e.target.value)}
+                      className="w-full"
+                      data-testid="input-custom-rss"
+                    />
+                    <p className="text-sm text-muted-foreground">
+                      Ejemplo: https://rss.app/feeds/v1.1/_LnEf3dnl0Lsp33YH.json
+                    </p>
+                  </div>
+                  <Button
+                    type="submit"
+                    disabled={customRssMutation.isPending || !customRssUrl.trim()}
+                    className="magazine-gradient text-white"
+                    data-testid="button-extract-custom-rss"
+                  >
+                    {customRssMutation.isPending ? (
+                      <>
+                        <Clock className="w-4 h-4 mr-2 animate-spin" />
+                        Procesando RSS...
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Extraer Noticias
+                      </>
+                    )}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+
             <div className="flex flex-col lg:flex-row gap-4 mb-6">
               {/* Estadísticas */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 flex-1">
