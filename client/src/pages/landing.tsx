@@ -134,9 +134,7 @@ export default function Landing() {
             <h2 className="text-3xl font-heading font-bold text-magazine-gray-900 mb-3">
               Últimas <span className="magazine-gradient-text">Noticias</span>
             </h2>
-            <p className="text-lg text-magazine-neutral">
-              Noticias reales de la industria de la salud con fuentes verificadas
-            </p>
+            <p className="text-lg text-magazine-neutral">Noticias empoderantes de la industria de la salud con fuentes verificadas</p>
           </div>
           
           {articlesLoading ? (
