@@ -89,7 +89,7 @@ export default function Landing() {
                     </div>
                   </div>
                   <Button 
-                    onClick={() => window.location.href = `/articles/${articles[0].id}`}
+                    onClick={() => window.location.href = `/article/${articles[0].id}`}
                     className="magazine-gradient text-white px-4 py-2 text-sm font-medium hover:shadow-lg transition-all"
                     data-testid="button-read-featured"
                   >
