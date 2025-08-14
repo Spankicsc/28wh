@@ -118,9 +118,7 @@ export default function Footer() {
         
         {/* Copyright */}
         <div className="border-t border-gray-800 pt-8 mt-8 text-center text-gray-400">
-          <p data-testid="text-copyright">
-            &copy; 2024 28WH News. Todos los derechos reservados.
-          </p>
+          <p data-testid="text-copyright">© 2025 28WH.News. Todos los derechos reservados.</p>
         </div>
       </div>
     </footer>
