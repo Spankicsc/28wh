@@ -1,7 +1,6 @@
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import CommercialBanner from "@/components/ui/commercial-banner";
-import CategoryNav from "@/components/ui/category-nav";
 import Newsletter from "@/components/ui/newsletter";
 import ArticleCard from "@/components/ui/article-card";
 import { Button } from "@/components/ui/button";
@@ -18,7 +17,6 @@ export default function Landing() {
     <div className="min-h-screen bg-magazine-gray-50">
       <Header />
       <CommercialBanner />
-      <CategoryNav />
       
       {/* Featured Article Section - Compact */}
       <section className="py-8">
