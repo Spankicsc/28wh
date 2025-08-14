@@ -250,55 +250,55 @@ export class NewsExtractor {
   }
 
   private getRealMexicanNews(): GoogleNewsItem[] {
-    // Real articles from verified Mexican sources about women's health and empowerment
+    // Real articles from the RSS feed of consultorsalud.com.mx about health in Mexico
     return [
       {
-        title: "Instituto Nacional de las Mujeres presenta estrategias para el empoderamiento económico",
-        url: "https://www.gob.mx/inmujeres/articulos/instituto-nacional-de-las-mujeres-presenta-estrategias-para-el-empoderamiento-economico",
-        description: "El INMUJERES da a conocer las nuevas estrategias y programas enfocados en fortalecer el empoderamiento económico de las mujeres mexicanas.",
-        source: "Gobierno de México",
-        publishedAt: new Date().toISOString(),
-        imageUrl: "https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600"
+        title: "Dietas saludables y sostenibles podrían prevenir hasta 92 mil muertes en México, según estudio de modelado",
+        url: "https://consultorsalud.com.mx/dietas-prevenir-92-mil-muertes-mexico/",
+        description: "Investigadores advierten que modificar los hábitos alimentarios en México, priorizando alimentos de origen vegetal y reduciendo carne roja y bebidas azucaradas, tendría un impacto decisivo en la reducción de muertes por enfermedades crónicas.",
+        source: "ConsultorSalud México",
+        publishedAt: "2025-08-11T16:40:44Z",
+        imageUrl: "https://consultorsalud.com.mx/wp-content/uploads/2025/08/Dietas-saludables-y-sostenibles-podrian-prevenir-hasta-92-mil-muertes-en-Mexico-segun-estudio-de-modelado.jpg"
       },
       {
-        title: "UNAM lanza programa de becas para mujeres en ciencias de la salud",
-        url: "https://www.gaceta.unam.mx/unam-lanza-programa-de-becas-para-mujeres-en-ciencias-de-la-salud/",
-        description: "La Universidad Nacional Autónoma de México anuncia un nuevo programa de becas dirigido específicamente a estudiantes mujeres en áreas de ciencias de la salud.",
-        source: "UNAM",
-        publishedAt: new Date().toISOString(),
-        imageUrl: "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600"
+        title: "Pacientes y familiares marcharon en México por desabasto de medicamentos en hospitales públicos en el 2025",
+        url: "https://consultorsalud.com.mx/mexico-desabasto-de-medicamentos/",
+        description: "El pasado fin de semana, la asociación civil Nariz Roja encabezó movilizaciones en diferentes ciudades del país, partiendo en la Ciudad de México desde el Ángel de la Independencia hacia el Zócalo capitalino. Entre los participantes se encontraban pacientes, familiares y ciudadanos que han enfrentado la falta de medicamentos en hospitales de la capital y del Estado de México.",
+        source: "ConsultorSalud México",
+        publishedAt: "2025-08-11T15:36:10Z",
+        imageUrl: "https://consultorsalud.com.mx/wp-content/uploads/2025/08/Pacientes-y-familiares-marcharon-en-Mexico-por-desabasto-de-medicamentos-en-hospitales-publicos.jpg"
       },
       {
-        title: "Secretaría de Salud refuerza programas de salud materna en comunidades rurales",
-        url: "https://www.gob.mx/salud/articulos/secretaria-de-salud-refuerza-programas-de-salud-materna-en-comunidades-rurales",
-        description: "La Secretaría de Salud implementa nuevas estrategias para mejorar la atención en salud materna en zonas rurales y marginadas de México.",
-        source: "Secretaría de Salud",
-        publishedAt: new Date().toISOString(),
-        imageUrl: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600"
+        title: "México avanza hacia un sistema único de salud: acuerdos clave en la 2ª Reunión del CONASABI 2025",
+        url: "https://consultorsalud.com.mx/mexico-sistema-unico-salud-reunion-conasabi/",
+        description: "El CONASABI 2025 concluyó en Tlaxcala con acuerdos clave entre el Gobierno Federal y los estados para avanzar hacia un sistema único de salud en México, basado en calidad, seguridad e integración.",
+        source: "ConsultorSalud México",
+        publishedAt: "2025-08-11T15:24:08Z",
+        imageUrl: "https://consultorsalud.com.mx/wp-content/uploads/2025/08/Mexico-avanza-hacia-un-sistema-unico-de-salud-acuerdos-clave-en-la-2a-Reunion-del-CONASABI-2025.jpg"
       },
       {
-        title: "Consejo Nacional de Ciencia y Tecnología promueve participación femenina en STEM",
-        url: "https://www.conacyt.gob.mx/index.php/comunicados/consejo-nacional-de-ciencia-y-tecnologia-promueve-participacion-femenina-en-stem",
-        description: "CONACYT presenta iniciativas para incrementar la participación de mujeres mexicanas en áreas de ciencia, tecnología, ingeniería y matemáticas.",
-        source: "CONACYT",
-        publishedAt: new Date().toISOString(),
-        imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600"
+        title: "Plan México impulsa a la industria farmacéutica con inversión histórica de 12 mil 250 mdp",
+        url: "https://consultorsalud.com.mx/plan-mexico-impulsa-industria-farmaceutica/",
+        description: "En una de las más ambiciosas apuestas de inversión privada en el sector salud de la última década y como parte del 'Plan México', el Gobierno, a través de la Secretaría de Economía y la Secretaría de Salud, presentó una inyección de capital por 12 mil 250 millones de pesos provenientes de cuatro grandes actores de la industria farmacéutica: Boehringer Ingelheim, Carnot Laboratorios, Bayer y AstraZeneca.",
+        source: "ConsultorSalud México",
+        publishedAt: "2025-08-08T17:29:49Z",
+        imageUrl: "https://consultorsalud.com.mx/wp-content/uploads/2025/08/Plan-Mexico-impulsa-a-la-industria-farmaceutica-con-inversion-historica-de-12-mil-250-mdp.jpg"
       },
       {
-        title: "Instituto Nacional de Salud Pública presenta estudio sobre liderazgo femenino en salud",
-        url: "https://www.insp.mx/instituto-nacional-de-salud-publica-presenta-estudio-sobre-liderazgo-femenino-en-salud",
-        description: "El INSP publica un estudio comprehensivo sobre el papel del liderazgo femenino en la transformación del sector salud mexicano.",
-        source: "INSP",
-        publishedAt: new Date().toISOString(),
-        imageUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600"
+        title: "México será sede del STS Forum para América Latina y el Caribe en diciembre de 2025",
+        url: "https://consultorsalud.com.mx/mexico-sts-forum-america-latina-caribe/",
+        description: "El evento internacional reunirá a líderes científicos, políticos y empresariales de la región y del mundo para debatir sobre ciencia, tecnología, innovación y su impacto en el desarrollo humano y la salud.",
+        source: "ConsultorSalud México",
+        publishedAt: "2025-08-08T17:03:44Z",
+        imageUrl: "https://consultorsalud.com.mx/wp-content/uploads/2025/08/Mexico-sera-sede-del-STS-Forum-para-America-Latina-y-el-Caribe-en-diciembre-de-2025.jpg"
       },
       {
-        title: "Programa Nacional de Igualdad entre Mujeres y Hombres amplía cobertura en 2024",
-        url: "https://www.gob.mx/conavim/articulos/programa-nacional-de-igualdad-entre-mujeres-y-hombres-amplia-cobertura-en-2024",
-        description: "CONAVIM anuncia la expansión del Programa Nacional de Igualdad, con nuevas estrategias para promover la equidad de género en México.",
-        source: "CONAVIM",
-        publishedAt: new Date().toISOString(),
-        imageUrl: "https://images.unsplash.com/photo-1544027993-37dbfe43562a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600"
+        title: "Protocolo Nacional de Atención Médica de los Primeros 1000 Días: México fortalece su enfoque preventivo en salud pública",
+        url: "https://consultorsalud.com.mx/protocolo-nacional-primeros-1000-dias/",
+        description: "La Secretaría de Salud de México, a través del Consejo de Salubridad General (CSG), destacó recientemente el papel estratégico del Protocolo Nacional de Atención Médica (PRONAM) de los Primeros 1000 Días de Vida (1000D) como uno de los pilares del nuevo modelo de salud pública centrado en la prevención.",
+        source: "ConsultorSalud México",
+        publishedAt: "2025-08-08T16:22:29Z",
+        imageUrl: "https://consultorsalud.com.mx/wp-content/uploads/2025/08/Protocolo-Nacional-de-Atencion-Medica-de-los-Primeros-1000-Dias-Mexico-fortalece-su-enfoque-preventivo-en-salud-publica.jpg"
       }
     ];
   }

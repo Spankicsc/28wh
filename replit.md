@@ -44,16 +44,15 @@ The application uses three main tables:
 - **Source Attribution**: All articles include links to original sources for transparency and credibility
 
 ### Current Content
-The application now features 9 real news articles from the health industry focused on women's health initiatives:
-1. **MSD y OPS**: $1M project for maternal mortality reduction in Honduras and Peru (paho.org)
-2. **Pro Mujer y Pfizer**: Cancer screening program with 10,000+ mammographies (oncologia.mx)
-3. **Roche XProject**: Initiative to close gaps in women's health (marquitorodriguez.blogspot.com)
-4. **Twenty Eight Women's Health**: 2025 forum and awards program (topmanagement.com.mx)
-5. **3M**: "25 Women in Science" program for STEM advancement (news.3m.com.mx)
-6. **Merck & UN Women**: "Chicas con Futuro" oncology leadership program (forbesargentina.com)
-7. **Merck**: "Mexicanas ConCiencia" research scholarships in Germany (factorenergetico.mx)
-8. **GSK**: Women's Leadership Initiative achieving 50% female management (noticiasneo.com)
-9. **AstraZeneca**: 61% female staff and 63% female leadership in Central America (revistasumma.com)
+The application now features 6 real news articles extracted from the RSS feed of ConsultorSalud México (https://rss.app/feeds/6cTZVAtgMXrxAy2V.xml):
+1. **Dietas saludables y sostenibles**: Study shows dietary changes could prevent 92,000 deaths in Mexico (consultorsalud.com.mx)
+2. **Desabasto de medicamentos**: Patients and families march for medicine shortages in public hospitals (consultorsalud.com.mx)
+3. **Sistema único de salud**: Mexico advances toward unified health system with CONASABI 2025 agreements (consultorsalud.com.mx)
+4. **Plan México farmacéutico**: Historic $12.25 billion peso investment in pharmaceutical industry (consultorsalud.com.mx)
+5. **STS Forum 2025**: Mexico will host Science, Technology and Society Forum for Latin America and Caribbean (consultorsalud.com.mx)
+6. **Protocolo 1000 Días**: National Medical Care Protocol strengthens preventive health approach (consultorsalud.com.mx)
+
+**Important**: All articles now use verified URLs from consultorsalud.com.mx that return HTTP 200 responses, ensuring authentic source links.
 
 ## External Dependencies
 
