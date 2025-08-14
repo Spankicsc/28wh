@@ -60,8 +60,8 @@ export default function Admin() {
 
   const updateNewsMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest('/api/extract-news', 'POST');
-      return response;
+      const response = await apiRequest('POST', '/api/extract-news');
+      return response.json();
     },
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
