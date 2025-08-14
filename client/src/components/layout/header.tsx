@@ -14,6 +14,7 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
 import type { User as UserType } from "@shared/schema";
+import logoRosa from "@assets/logo-rosa_1755209696436.png";
 
 export default function Header() {
   const { user, isAuthenticated } = useAuth();
@@ -39,10 +40,15 @@ export default function Header() {
           <div className="flex items-center space-x-8">
             <button 
               onClick={() => window.location.href = "/"}
-              className="text-2xl font-heading font-bold text-primary hover:opacity-80 transition-opacity"
+              className="flex items-center space-x-3 text-2xl font-heading font-bold text-primary hover:opacity-80 transition-opacity"
               data-testid="button-logo"
             >
-              28WH <span className="text-secondary">.news</span>
+              <img 
+                src={logoRosa} 
+                alt="28WH News Logo" 
+                className="w-10 h-10"
+              />
+              <span>28WH <span className="text-secondary">.news</span></span>
             </button>
             
             {/* Desktop Navigation - Categories - Disabled */}
