@@ -110,12 +110,7 @@ export default function Admin() {
 
   const customRssMutation = useMutation({
     mutationFn: async (rssUrl: string) => {
-      const response = await apiRequest('POST', '/api/extract-custom-rss', {
-        body: JSON.stringify({ rssUrl }),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await apiRequest('POST', '/api/extract-custom-rss', { rssUrl });
       return response.json();
     },
     onSuccess: (data: any) => {

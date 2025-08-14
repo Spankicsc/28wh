@@ -240,9 +240,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Extract news from custom RSS feed
   app.post("/api/extract-custom-rss", isAuthenticated, async (req, res) => {
     try {
+      console.log('Request body:', req.body);
       const { rssUrl } = req.body;
       
-      if (!rssUrl) {
+      if (!rssUrl || rssUrl.trim() === '') {
+        console.log('URL del RSS faltante o vacía');
         return res.status(400).json({ message: "URL del RSS es requerida" });
       }
 
