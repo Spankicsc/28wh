@@ -26,13 +26,69 @@ export class NewsExtractor {
   private readonly rssUrl = "https://rss.app/feeds/v1.1/_LnEf3dnl0Lsp33YH.json";
   private objectStorageService = new ObjectStorageService();
   
+  // Extract source name from URL domain
+  private getSourceFromUrl(url: string): string {
+    try {
+      const domain = new URL(url).hostname.toLowerCase();
+      
+      // Map domains to readable source names
+      const sourceMap: { [key: string]: string } = {
+        'consultorsalud.com.mx': 'ConsultorSalud México',
+        'consultorsalud.com': 'ConsultorSalud México',
+        'vanguardia-industrial.net': 'Vanguardia Industrial',
+        'eleconomista.com.mx': 'El Economista México',
+        'lasfuriasmagazine.com': 'Las Furias Magazine',
+        'diariodelcauca.com.co': 'Diario del Cauca',
+        'siete24.mx': 'Siete24 Noticias',
+        'jornada.com.mx': 'La Jornada México',
+        'eltiempo.com': 'El Tiempo',
+        'ciudadania-express.com': 'Ciudadanía Express',
+        'jorgecastronoriega.com': 'Jorge Castro Noriega',
+        'twitter.com': 'El Debate',
+        'x.com': 'El Debate'
+      };
+      
+      // Check for exact domain match
+      if (sourceMap[domain]) {
+        return sourceMap[domain];
+      }
+      
+      // Check for partial domain match
+      for (const [key, value] of Object.entries(sourceMap)) {
+        if (domain.includes(key)) {
+          return value;
+        }
+      }
+      
+      // Fallback: extract readable name from domain
+      return domain.split('.')[0]
+        .replace(/^www\./, '')
+        .split(/[-_]/)
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+        
+    } catch (error) {
+      return 'Google News México';
+    }
+  }
+
   // Media source to user ID mapping
   private getAuthorId(source: string): string {
     const authorMap: { [key: string]: string } = {
       "ConsultorSalud México": "consultorsalud-mexico",
-      "Google News México": "google-news-mexico"
+      "Google News México": "google-news-mexico",
+      "Vanguardia Industrial": "rss-feed-28wh",
+      "El Economista México": "rss-feed-28wh",
+      "Las Furias Magazine": "rss-feed-28wh",
+      "Diario del Cauca": "rss-feed-28wh",
+      "Siete24 Noticias": "rss-feed-28wh",
+      "La Jornada México": "rss-feed-28wh",
+      "El Tiempo": "rss-feed-28wh",
+      "Ciudadanía Express": "rss-feed-28wh",
+      "Jorge Castro Noriega": "rss-feed-28wh",
+      "El Debate": "rss-feed-28wh"
     };
-    return authorMap[source] || "google-news-mexico";
+    return authorMap[source] || "rss-feed-28wh";
   }
 
   // Verificar si una URL está accesible
@@ -167,11 +223,8 @@ export class NewsExtractor {
           imageUrl = this.getCategoryImage(this.categorizeNews(item.title, item.description || ''));
         }
 
-        // Determinar fuente basada en el autor o dominio
-        let source = item.author || 'Google News México';
-        if (finalUrl.includes('consultorsalud.com')) {
-          source = 'ConsultorSalud México';
-        }
+        // Determinar fuente basada en el dominio de la URL
+        let source = this.getSourceFromUrl(finalUrl);
 
         articles.push({
           title: this.cleanTitle(item.title),
@@ -441,7 +494,6 @@ export class NewsExtractor {
             published: true,
             views: Math.floor(Math.random() * 500) + 50,
             likes: Math.floor(Math.random() * 100) + 10,
-            publishedAt: new Date(rssArticle.publishedAt),
             createdAt: new Date(),
             updatedAt: new Date()
           };
