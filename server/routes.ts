@@ -147,6 +147,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Clear all articles (temporary debug endpoint)
+  app.delete('/api/articles/clear', async (req, res) => {
+    try {
+      await storage.clearAllArticles();
+      res.json({ message: 'All articles cleared successfully' });
+    } catch (error) {
+      console.error('Error clearing articles:', error);
+      res.status(500).json({ message: 'Failed to clear articles' });
+    }
+  });
+
   // Extract news from Google News
   app.post("/api/extract-news", async (req, res) => {
     try {
@@ -259,6 +270,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           imageUrl: "https://lac.unwomen.org/sites/default/files/2025-06/portada-conferencia-regional-mujer-2025.jpg",
           sourceUrl: "https://lac.unwomen.org/es/stories/noticia/2025/06/xvi-conferencia-regional-sobre-la-mujer-de-america-latina-y-el-caribe-2025",
           category: "Empoderamiento",
+          mediaName: "ONU Mujeres",
           createdAt: new Date('2025-08-12')
         },
         {
@@ -295,7 +307,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           title: "24 mujeres líderes e influyentes en México 2025",
           summary: "Un reconocimiento a las 24 mujeres más influyentes de México en 2025, destacando líderes en política, empresas, tecnología y otros sectores que están transformando el panorama nacional con su liderazgo.",
           content: "El año 2025 ha sido testigo del liderazgo excepcional de 24 mujeres que están marcando la diferencia en México. Entre las destacadas se encuentran Claudia Sheinbaum como la primera presidenta de México, Mara Lezama como la primera gobernadora de Quintana Roo, Blanca Treviño como CEO de Softtek, María Teresa Arnal como líder tecnológico, Ana Victoria García como fundadora de Victoria147 y parte de las 100 mujeres más poderosas de Forbes, y Nazareth Black como CEO de Zacua, la primera marca mexicana de autos eléctricos.",
-          imageUrl: "https://24-horas.mx/wp-content/uploads/2025/01/mujeres-lideres-mexico-2025.jpg",
+          imageUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&h=600&fit=crop&crop=faces",
           sourceUrl: "https://24-horas.mx/vida/24-mujeres-lideres-e-influyentes-en-mexico-2025/",
           category: "Liderazgo",
           mediaName: "24-horas.mx",

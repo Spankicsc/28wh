@@ -26,6 +26,7 @@ export interface IStorage {
   incrementLikes(id: string): Promise<void>;
   getArticlesByCategory(category: string): Promise<Article[]>;
   getPublishedArticles(): Promise<Article[]>;
+  clearAllArticles(): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -117,6 +118,10 @@ export class DatabaseStorage implements IStorage {
       .from(articles)
       .where(eq(articles.category, category))
       .orderBy(desc(articles.createdAt));
+  }
+
+  async clearAllArticles(): Promise<void> {
+    await db.delete(articles);
   }
 }
 
