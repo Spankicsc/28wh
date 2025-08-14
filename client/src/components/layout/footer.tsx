@@ -2,11 +2,13 @@ import { Facebook, Instagram, Twitter } from "lucide-react";
 
 export default function Footer() {
   const categories = [
-    { name: "Moda", href: "/#" },
-    { name: "Belleza", href: "/#" },
-    { name: "Lifestyle", href: "/#" },
-    { name: "Carrera", href: "/#" },
-    { name: "Viajes", href: "/#" },
+    { name: "Salud", href: "/categoria/Salud" },
+    { name: "Industria", href: "/categoria/Industria" },
+    { name: "Liderazgo", href: "/categoria/Liderazgo" },
+    { name: "Ciencia", href: "/categoria/Ciencia" },
+    { name: "Cultura", href: "/categoria/Cultura" },
+    { name: "Empresa", href: "/categoria/Empresa" },
+    { name: "Empoderamiento", href: "/categoria/Empoderamiento" },
   ];
 
   const company = [
