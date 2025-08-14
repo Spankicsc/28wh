@@ -5,6 +5,7 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { newsExtractor } from "./newsExtractor";
 import { insertArticleSchema } from "@shared/schema";
 import { z } from "zod";
+import { ObjectStorageService } from "./objectStorage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -177,6 +178,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Error al extraer noticias", 
         error: error instanceof Error ? error.message : String(error) 
       });
+    }
+  });
+
+  // Test image extraction from real news sources
+  app.post("/api/test-image-extraction", async (req, res) => {
+    try {
+      const { url } = req.body;
+      if (!url) {
+        return res.status(400).json({ message: "URL requerida" });
+      }
+
+      console.log(`Probando extracción de imagen desde: ${url}`);
+      const extractedImageUrl = await newsExtractor.extractImageFromNewsUrl(url);
+      
+      if (extractedImageUrl) {
+        // Upload the image to object storage
+        const objectStorageService = new ObjectStorageService();
+        const fileName = `test-${Date.now()}.jpg`;
+        const localImageUrl = await objectStorageService.uploadImageFromUrl(extractedImageUrl, fileName);
+        
+        res.json({
+          success: true,
+          originalImageUrl: extractedImageUrl,
+          localImageUrl: localImageUrl,
+          message: "Imagen extraída y guardada exitosamente"
+        });
+      } else {
+        res.json({
+          success: false,
+          message: "No se pudo extraer imagen de la URL proporcionada"
+        });
+      }
+    } catch (error) {
+      console.error("Error en prueba de extracción de imagen:", error);
+      res.status(500).json({ 
+        message: "Error al extraer imagen", 
+        error: error instanceof Error ? error.message : String(error) 
+      });
+    }
+  });
+
+  // Serve public images from object storage
+  app.get("/public-objects/:filePath(*)", async (req, res) => {
+    const filePath = req.params.filePath;
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const file = await objectStorageService.searchPublicObject(filePath);
+      if (!file) {
+        return res.status(404).json({ error: "File not found" });
+      }
+      objectStorageService.downloadObject(file, res);
+    } catch (error) {
+      console.error("Error searching for public object:", error);
+      return res.status(500).json({ error: "Internal server error" });
     }
   });
 

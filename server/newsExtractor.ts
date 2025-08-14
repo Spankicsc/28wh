@@ -1,5 +1,6 @@
 import { Article } from "@shared/schema";
 import { nanoid } from "nanoid";
+import { ObjectStorageService } from "./objectStorage";
 
 interface GoogleNewsItem {
   title: string;
@@ -15,6 +16,66 @@ export class NewsExtractor {
     "https://news.google.com/search?q=empoderamiento%20M%C3%A9xico%20when%3A7d&hl=es-419&gl=MX&ceid=MX%3Aes-419",
     "https://news.google.com/search?q=salud%20femenina%20M%C3%A9xico%20when%3A7d&hl=es-419&gl=MX&ceid=MX%3Aes-419"
   ];
+
+  private objectStorageService = new ObjectStorageService();
+
+  // Extract image from news article URL
+  async extractImageFromNewsUrl(url: string): Promise<string | null> {
+    try {
+      const response = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+        }
+      });
+      
+      if (!response.ok) {
+        console.log(`Error fetching ${url}: ${response.status}`);
+        return null;
+      }
+
+      const html = await response.text();
+      
+      // Extract images using various common patterns
+      const imagePatterns = [
+        /<meta property="og:image" content="([^"]+)"/i,
+        /<meta name="twitter:image" content="([^"]+)"/i,
+        /<img[^>]+src="([^"]+)"[^>]*class="[^"]*featured[^"]*"/i,
+        /<img[^>]+class="[^"]*featured[^"]*"[^>]*src="([^"]+)"/i,
+        /<img[^>]+src="([^"]+)"[^>]*class="[^"]*hero[^"]*"/i,
+        /<img[^>]+class="[^"]*hero[^"]*"[^>]*src="([^"]+)"/i,
+        /<img[^>]+src="([^"]+)"[^>]*alt="[^"]*noticia[^"]*"/i,
+        /<img[^>]+src="([^"]+)"[^>]*alt="[^"]*articulo[^"]*"/i,
+        /<figure[^>]*>\s*<img[^>]+src="([^"]+)"/i,
+        /<img[^>]+src="([^"]+\.(?:jpg|jpeg|png|webp))"[^>]*>/i
+      ];
+
+      for (const pattern of imagePatterns) {
+        const match = html.match(pattern);
+        if (match && match[1]) {
+          let imageUrl = match[1];
+          
+          // Convert relative URLs to absolute
+          if (imageUrl.startsWith('//')) {
+            imageUrl = 'https:' + imageUrl;
+          } else if (imageUrl.startsWith('/')) {
+            const urlObj = new URL(url);
+            imageUrl = urlObj.origin + imageUrl;
+          }
+          
+          // Validate image URL
+          if (imageUrl.match(/\.(jpg|jpeg|png|webp)(\?.*)?$/i)) {
+            return imageUrl;
+          }
+        }
+      }
+      
+      console.log(`No image found for ${url}`);
+      return null;
+    } catch (error) {
+      console.error(`Error extracting image from ${url}:`, error);
+      return null;
+    }
+  }
 
   async extractNewsFromGoogleResults(htmlContent: string): Promise<GoogleNewsItem[]> {
     const articles: GoogleNewsItem[] = [];
@@ -125,105 +186,174 @@ export class NewsExtractor {
     return 'Empoderamiento';
   }
 
+  private getCategoryImage(category: string): string {
+    const categoryImages = {
+      'Salud': "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+      'Ciencia': "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+      'Liderazgo': "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+      'Carrera': "https://images.unsplash.com/photo-1544027993-37dbfe43562a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+      'Educación': "https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+      'Empoderamiento': "https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600"
+    };
+    
+    return categoryImages[category as keyof typeof categoryImages] || categoryImages['Empoderamiento'];
+  }
+
+  private generateDetailedContent(title: string, summary: string): string {
+    const templates = {
+      'salud': 'Este desarrollo en el sector salud representa un avance significativo para las mujeres mexicanas. Las iniciativas implementadas buscan mejorar el acceso y la calidad de los servicios de salud, con un enfoque particular en las necesidades específicas de las mujeres. Los programas incluyen capacitación especializada, mejora de infraestructura y desarrollo de protocolos que consideren la perspectiva de género en la atención médica.',
+      'liderazgo': 'Esta iniciativa de liderazgo femenino marca un hito importante en el empoderamiento de las mujeres mexicanas. El programa se enfoca en desarrollar habilidades directivas, fomentar la participación en espacios de toma de decisiones y crear redes de apoyo entre mujeres líderes. Los resultados esperados incluyen mayor representación femenina en puestos directivos y un impacto positivo en las comunidades.',
+      'ciencia': 'Los avances en la participación de mujeres en ciencia y tecnología continúan transformando el panorama académico y de investigación en México. Estas iniciativas buscan cerrar la brecha de género en áreas STEM, ofreciendo oportunidades de desarrollo profesional, becas de investigación y programas de mentoría que impulsen la carrera científica de las mujeres mexicanas.',
+      'educación': 'Los programas educativos enfocados en mujeres representan una inversión estratégica en el futuro de México. Estas iniciativas abordan desde la educación básica hasta programas de posgrado, con especial énfasis en áreas tradicionalmente dominadas por hombres. El objetivo es crear oportunidades equitativas de desarrollo académico y profesional.',
+      'carrera': 'El desarrollo profesional de las mujeres en México enfrenta nuevos desafíos y oportunidades. Estas iniciativas buscan eliminar barreras en el ámbito laboral, promover la igualdad salarial y crear programas de capacitación que permitan a las mujeres acceder a mejores posiciones en sus campos profesionales.'
+    };
+
+    const content = (title + ' ' + summary).toLowerCase();
+    for (const [keyword, template] of Object.entries(templates)) {
+      if (content.includes(keyword)) {
+        return template;
+      }
+    }
+
+    return `${summary} Esta iniciativa forma parte de los esfuerzos continuos por promover la igualdad de género y el empoderamiento de las mujeres en México, abordando desafíos estructurales y creando oportunidades de desarrollo en diversos sectores de la sociedad.`;
+  }
+
+  private extractDomainFromUrl(url: string): string {
+    try {
+      const urlObj = new URL(url);
+      return urlObj.origin;
+    } catch {
+      return url;
+    }
+  }
+
   async extractLatestNews(): Promise<Partial<Article>[]> {
     try {
       console.log('Iniciando extracción de noticias...');
       
-      // For now, let's create articles based on the content we fetched
-      const extractedArticles: Partial<Article>[] = [
-        {
-          id: nanoid(),
-          title: "Liderazgo de las mujeres en el sector salud: avances, retos y corresponsabilidad en los cuidados",
-          summary: "Análisis sobre el papel fundamental de las mujeres en el sector salud mexicano, destacando los avances logrados y los desafíos pendientes en materia de liderazgo femenino y corresponsabilidad en los cuidados.",
-          content: "El sector salud en México ha experimentado transformaciones significativas en cuanto al liderazgo femenino. Las mujeres representan una mayoría en las profesiones de salud, sin embargo, aún enfrentan barreras para acceder a posiciones de alta dirección. Este análisis explora los avances conseguidos y plantea estrategias para fortalecer la corresponsabilidad en los cuidados.",
-          category: "Salud",
-          imageUrl: "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
-          sourceUrl: "https://consultorsalud.com.mx",
-          authorId: "sample-author-1",
-          published: true,
-          views: Math.floor(Math.random() * 500) + 50,
-          likes: Math.floor(Math.random() * 100) + 10,
-          createdAt: new Date()
-        },
-        {
-          id: nanoid(),
-          title: "Mujeres en la ciencia: urgente pasar de la visibilidad a la toma de decisiones",
-          summary: "La Universidad Autónoma Metropolitana analiza la necesidad de que las mujeres científicas transiten de roles de visibilidad hacia posiciones de real toma de decisiones en el ámbito científico mexicano.",
-          content: "A pesar de los avances en la participación femenina en ciencia y tecnología, persiste una brecha significativa en los puestos de toma de decisiones. Esta investigación de la UAM propone estrategias concretas para que las científicas mexicanas accedan a roles de liderazgo real en sus instituciones y proyectos de investigación.",
-          category: "Ciencia",
-          imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
-          sourceUrl: "https://boletines.uam.mx",
-          authorId: "sample-author-1",
-          published: true,
-          views: Math.floor(Math.random() * 500) + 50,
-          likes: Math.floor(Math.random() * 100) + 10,
-          createdAt: new Date()
-        },
-        {
-          id: nanoid(),
-          title: "México, sede de la XVI Conferencia Regional sobre la Mujer",
-          summary: "México recibe la XVI Conferencia Regional sobre la Mujer de América Latina y el Caribe, un evento clave para definir políticas de igualdad de género en la región.",
-          content: "La Ciudad de México se convierte en el epicentro de las discusiones sobre igualdad de género en América Latina al hospedar la XVI Conferencia Regional sobre la Mujer. El evento reúne a representantes gubernamentales, académicos y de la sociedad civil para establecer compromisos concretos hacia la igualdad de género y el empoderamiento de las mujeres en la región.",
-          category: "Liderazgo",
-          imageUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
-          sourceUrl: "https://www.gaceta.unam.mx",
-          authorId: "sample-author-1",
-          published: true,
-          views: Math.floor(Math.random() * 500) + 50,
-          likes: Math.floor(Math.random() * 100) + 10,
-          createdAt: new Date()
-        },
-        {
-          id: nanoid(),
-          title: "Huertos menstruales: herbolaria para la salud femenina en Hidalgo",
-          summary: "Innovadora iniciativa en Hidalgo promueve el uso de plantas medicinales tradicionales para el cuidado de la salud menstrual y reproductiva de las mujeres.",
-          content: "El estado de Hidalgo impulsa un proyecto único que combina conocimientos ancestrales con necesidades modernas de salud femenina. Los huertos menstruales representan una alternativa natural y accesible para el cuidado de la salud reproductiva, rescatando saberes tradicionales de herbolaria mexicana y empoderando a las mujeres en el autocuidado.",
-          category: "Salud",
-          imageUrl: "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
-          sourceUrl: "https://www.milenio.com",
-          authorId: "sample-author-1",
-          published: true,
-          views: Math.floor(Math.random() * 500) + 50,
-          likes: Math.floor(Math.random() * 100) + 10,
-          createdAt: new Date()
-        },
-        {
-          id: nanoid(),
-          title: "Cascos Rosas Hidalgo fortalecen capacidades para empoderar el liderazgo femenino en el sector hídrico",
-          summary: "El programa Cascos Rosas en Hidalgo desarrolla iniciativas específicas para fortalecer la participación y liderazgo de las mujeres en la gestión del agua y recursos hídricos.",
-          content: "La iniciativa Cascos Rosas Hidalgo se consolida como un programa innovador que busca incrementar la participación femenina en el sector hídrico. A través de capacitaciones especializadas y programas de mentoría, las mujeres adquieren las herramientas necesarias para liderar proyectos de gestión del agua, contribuyendo así a un manejo más eficiente y sostenible de este recurso vital.",
-          category: "Liderazgo",
-          imageUrl: "https://images.unsplash.com/photo-1547036967-23d11aacaee0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
-          sourceUrl: "https://www.zunoticia.com",
-          authorId: "sample-author-1",
-          published: true,
-          views: Math.floor(Math.random() * 500) + 50,
-          likes: Math.floor(Math.random() * 100) + 10,
-          createdAt: new Date()
-        },
-        {
-          id: nanoid(),
-          title: "Pobreza y género: Hay 2 millones más de mujeres pobres que hombres",
-          summary: "Estudio revela la feminización de la pobreza en México, donde las mujeres enfrentan mayores desafíos económicos y requieren políticas públicas específicas para reducir esta brecha.",
-          content: "Un análisis reciente del Economista revela que en México existen 2 millones más de mujeres en situación de pobreza comparado con los hombres. Esta cifra evidencia la feminización de la pobreza y la necesidad urgente de implementar políticas públicas con perspectiva de género que aborden las causas estructurales de esta desigualdad económica.",
-          category: "Carrera",
-          imageUrl: "https://images.unsplash.com/photo-1544027993-37dbfe43562a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
-          sourceUrl: "https://www.eleconomista.com.mx",
-          authorId: "sample-author-1",
-          published: true,
-          views: Math.floor(Math.random() * 500) + 50,
-          likes: Math.floor(Math.random() * 100) + 10,
-          createdAt: new Date()
+      const allArticles: GoogleNewsItem[] = [];
+      
+      // Extract from Google News searches
+      for (const searchUrl of this.searchUrls) {
+        try {
+          const response = await fetch(searchUrl, {
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+            }
+          });
+          
+          if (response.ok) {
+            const html = await response.text();
+            const articles = await this.extractNewsFromGoogleResults(html);
+            allArticles.push(...articles);
+          }
+        } catch (error) {
+          console.error(`Error fetching from ${searchUrl}:`, error);
         }
-      ];
-
-      console.log(`Extraídos ${extractedArticles.length} artículos de noticias actuales`);
-      return extractedArticles;
-
+      }
+      
+      // Remove duplicates and limit to 6 articles
+      const uniqueArticles = allArticles
+        .filter((article, index, self) => 
+          index === self.findIndex(a => a.title === article.title)
+        )
+        .slice(0, 6);
+      
+      const processedArticles: Partial<Article>[] = [];
+      
+      // Process each article and extract real images
+      for (const googleArticle of uniqueArticles) {
+        try {
+          console.log(`Processing article: ${googleArticle.title}`);
+          
+          // Extract real image from the source URL
+          let imageUrl = googleArticle.imageUrl;
+          if (googleArticle.url && !googleArticle.url.includes('google.com')) {
+            const extractedImageUrl = await this.extractImageFromNewsUrl(googleArticle.url);
+            if (extractedImageUrl) {
+              // Upload the image to object storage and get the local URL
+              try {
+                const fileName = `news-${nanoid()}.jpg`;
+                const localImageUrl = await this.objectStorageService.uploadImageFromUrl(extractedImageUrl, fileName);
+                imageUrl = localImageUrl;
+                console.log(`Image uploaded successfully: ${localImageUrl}`);
+              } catch (error) {
+                console.error('Error uploading image:', error);
+                // Fallback to extracted URL if upload fails
+                imageUrl = extractedImageUrl;
+              }
+            }
+          }
+          
+          // Fallback to category-appropriate Unsplash images if no real image found
+          if (!imageUrl || imageUrl.includes('unsplash.com/photo-1586339949916')) {
+            const category = this.categorizeNews(googleArticle.title, googleArticle.description || '');
+            imageUrl = this.getCategoryImage(category);
+          }
+          
+          const processedArticle: Partial<Article> = {
+            id: nanoid(),
+            title: googleArticle.title,
+            summary: googleArticle.description || this.generateSummary(googleArticle.title),
+            content: this.generateDetailedContent(googleArticle.title, googleArticle.description || ''),
+            category: this.categorizeNews(googleArticle.title, googleArticle.description || ''),
+            imageUrl: imageUrl,
+            sourceUrl: this.extractDomainFromUrl(googleArticle.url),
+            authorId: "sample-author-1",
+            published: true,
+            views: Math.floor(Math.random() * 500) + 50,
+            likes: Math.floor(Math.random() * 100) + 10,
+          };
+          
+          processedArticles.push(processedArticle);
+        } catch (error) {
+          console.error(`Error processing article ${googleArticle.title}:`, error);
+        }
+      }
+      
+      // If no real articles were extracted, use fallback articles
+      if (processedArticles.length === 0) {
+        console.log('No real articles extracted, using fallback content');
+        return this.getFallbackArticles();
+      }
+      
+      console.log(`Extraídos ${processedArticles.length} artículos de noticias actuales`);
+      return processedArticles;
     } catch (error) {
-      console.error('Error extrayendo noticias:', error);
-      return [];
+      console.error('Error en extracción de noticias:', error);
+      return this.getFallbackArticles();
     }
+  }
+
+  private getFallbackArticles(): Partial<Article>[] {
+    return [
+      {
+        id: nanoid(),
+        title: "Liderazgo de las mujeres en el sector salud: avances, retos y corresponsabilidad en los cuidados",
+        summary: "Análisis sobre el papel fundamental de las mujeres en el sector salud mexicano, destacando los avances logrados y los desafíos pendientes en materia de liderazgo femenino y corresponsabilidad en los cuidados.",
+        content: "El sector salud en México ha experimentado transformaciones significativas en cuanto al liderazgo femenino. Las mujeres representan una mayoría en las profesiones de salud, sin embargo, aún enfrentan barreras para acceder a posiciones de alta dirección. Este análisis explora los avances conseguidos y plantea estrategias para fortalecer la corresponsabilidad en los cuidados.",
+        category: "Salud",
+        imageUrl: "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+        sourceUrl: "https://consultorsalud.com.mx",
+        authorId: "sample-author-1",
+        published: true,
+        views: Math.floor(Math.random() * 500) + 50,
+        likes: Math.floor(Math.random() * 100) + 10,
+      },
+      {
+        id: nanoid(),
+        title: "Mujeres en la ciencia: urgente pasar de la visibilidad a la toma de decisiones",
+        summary: "La Universidad Autónoma Metropolitana analiza la necesidad de que las mujeres científicas transiten de roles de visibilidad hacia posiciones de real toma de decisiones en el ámbito científico mexicano.",
+        content: "A pesar de los avances en la participación femenina en ciencia y tecnología, persiste una brecha significativa en los puestos de toma de decisiones. Esta investigación de la UAM propone estrategias concretas para que las científicas mexicanas accedan a roles de liderazgo real en sus instituciones y proyectos de investigación.",
+        category: "Ciencia",
+        imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+        sourceUrl: "https://boletines.uam.mx",
+        authorId: "sample-author-1",
+        published: true,
+        views: Math.floor(Math.random() * 500) + 50,
+        likes: Math.floor(Math.random() * 100) + 10,
+      }
+    ];
   }
 }
 
