@@ -1,4 +1,5 @@
 import { Facebook, Instagram, Twitter } from "lucide-react";
+import logoBlanco from "@assets/logo-blanco_1755209589573.png";
 
 export default function Footer() {
   const categories = [
@@ -25,6 +26,11 @@ export default function Footer() {
         <div className="grid md:grid-cols-4 gap-8">
           {/* Brand */}
           <div>
+            <img 
+              src={logoBlanco} 
+              alt="28WH News Logo" 
+              className="w-16 h-16 mb-4"
+            />
             <div className="text-2xl font-heading font-bold mb-4">
               28WH <span className="text-primary">news</span>
             </div>
