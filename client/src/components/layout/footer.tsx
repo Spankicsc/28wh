@@ -28,9 +28,7 @@ export default function Footer() {
             <div className="text-2xl font-heading font-bold mb-4">
               28WH <span className="text-primary">news</span>
             </div>
-            <p className="text-gray-400 mb-6">
-              Tu revista digital femenina con las últimas tendencias y noticias de actualidad.
-            </p>
+            <p className="text-gray-400 mb-6">Un espacio de interacción con las novedades del sector farmacéutico y de la salud con visión femenina.</p>
             <div className="flex space-x-4">
               <a 
                 href="#" 
