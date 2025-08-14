@@ -4,7 +4,7 @@ import { Article } from "@shared/schema";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
-import { Eye, Heart, ExternalLink, Check, X, Clock } from "lucide-react";
+import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -53,6 +53,29 @@ export default function Admin() {
       toast({
         title: "Error",
         description: "No se pudo actualizar el estado de publicación",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateNewsMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest('/api/extract-news', 'POST');
+      return response;
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
+      toast({
+        title: "¡Noticias actualizadas!",
+        description: data.message || "Se han extraído las noticias más recientes del RSS feed",
+      });
+    },
+    onError: (error) => {
+      console.error('Error actualizando noticias:', error);
+      toast({
+        title: "Error al actualizar noticias",
+        description: "No se pudieron extraer las noticias más recientes. Inténtalo de nuevo.",
         variant: "destructive",
       });
     },
@@ -132,24 +155,49 @@ export default function Admin() {
           </div>
         ) : articles && articles.length > 0 ? (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-              <div className="bg-white rounded-xl shadow-sm p-4 text-center">
-                <div className="text-2xl font-bold text-magazine-gray-900">
-                  {articles.length}
+            <div className="flex flex-col lg:flex-row gap-4 mb-6">
+              {/* Estadísticas */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 flex-1">
+                <div className="bg-white rounded-xl shadow-sm p-4 text-center">
+                  <div className="text-2xl font-bold text-magazine-gray-900">
+                    {articles.length}
+                  </div>
+                  <div className="text-sm text-magazine-neutral">Total Artículos</div>
                 </div>
-                <div className="text-sm text-magazine-neutral">Total Artículos</div>
+                <div className="bg-green-50 rounded-xl shadow-sm p-4 text-center">
+                  <div className="text-2xl font-bold text-green-600">
+                    {articles.filter(a => a.published).length}
+                  </div>
+                  <div className="text-sm text-green-700">Publicados</div>
+                </div>
+                <div className="bg-orange-50 rounded-xl shadow-sm p-4 text-center">
+                  <div className="text-2xl font-bold text-orange-600">
+                    {articles.filter(a => !a.published).length}
+                  </div>
+                  <div className="text-sm text-orange-700">Pendientes</div>
+                </div>
               </div>
-              <div className="bg-green-50 rounded-xl shadow-sm p-4 text-center">
-                <div className="text-2xl font-bold text-green-600">
-                  {articles.filter(a => a.published).length}
-                </div>
-                <div className="text-sm text-green-700">Publicados</div>
-              </div>
-              <div className="bg-orange-50 rounded-xl shadow-sm p-4 text-center">
-                <div className="text-2xl font-bold text-orange-600">
-                  {articles.filter(a => !a.published).length}
-                </div>
-                <div className="text-sm text-orange-700">Pendientes</div>
+              
+              {/* Botón de actualizar noticias */}
+              <div className="flex items-center">
+                <Button
+                  onClick={() => updateNewsMutation.mutate()}
+                  disabled={updateNewsMutation.isPending}
+                  className="magazine-gradient text-white px-6 py-3 h-auto flex flex-col items-center gap-2 min-w-[140px]"
+                  data-testid="button-update-news"
+                >
+                  {updateNewsMutation.isPending ? (
+                    <>
+                      <Clock className="w-5 h-5 animate-spin" />
+                      <span className="text-xs">Actualizando...</span>
+                    </>
+                  ) : (
+                    <>
+                      <RefreshCw className="w-5 h-5" />
+                      <span className="text-xs font-medium">Actualizar Noticias</span>
+                    </>
+                  )}
+                </Button>
               </div>
             </div>
 
@@ -274,14 +322,32 @@ export default function Admin() {
         ) : (
           <div className="text-center py-12">
             <div className="w-16 h-16 magazine-gradient rounded-full flex items-center justify-center mx-auto mb-4">
-              <X className="w-8 h-8 text-white" />
+              <RefreshCw className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-xl font-heading font-semibold text-magazine-gray-900 mb-2">
               No hay artículos disponibles
             </h3>
-            <p className="text-magazine-neutral">
-              Los artículos aparecerán aquí una vez que se extraigan noticias.
+            <p className="text-magazine-neutral mb-6">
+              Haz clic en "Extraer Noticias" para obtener las últimas noticias del RSS feed.
             </p>
+            <Button
+              onClick={() => updateNewsMutation.mutate()}
+              disabled={updateNewsMutation.isPending}
+              className="magazine-gradient text-white px-6 py-3"
+              data-testid="button-extract-initial-news"
+            >
+              {updateNewsMutation.isPending ? (
+                <>
+                  <Clock className="w-4 h-4 mr-2 animate-spin" />
+                  Extrayendo Noticias...
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  Extraer Noticias
+                </>
+              )}
+            </Button>
           </div>
         )}
       </div>
