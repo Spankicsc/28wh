@@ -49,7 +49,7 @@ export default function Header() {
               className="text-2xl font-heading font-bold text-primary hover:opacity-80 transition-opacity"
               data-testid="button-logo"
             >
-              28WH <span className="text-secondary">news</span>
+              28WH <span className="text-secondary">.news</span>
             </button>
             
             {/* Desktop Navigation - Categories */}
