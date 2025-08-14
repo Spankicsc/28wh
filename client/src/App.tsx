@@ -9,6 +9,7 @@ import Landing from "@/pages/landing";
 import Home from "@/pages/home";
 import Article from "@/pages/article";
 import CategoryPage from "@/pages/category";
+import Admin from "@/pages/admin";
 
 function Router() {
   // Temporarily show landing page while fixing authentication
@@ -17,6 +18,7 @@ function Router() {
       <Route path="/" component={Landing} />
       <Route path="/article/:id" component={Article} />
       <Route path="/categoria/:category" component={CategoryPage} />
+      <Route path="/admin" component={Admin} />
       <Route component={NotFound} />
     </Switch>
   );

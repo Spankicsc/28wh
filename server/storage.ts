@@ -27,6 +27,7 @@ export interface IStorage {
   getArticlesByCategory(category: string): Promise<Article[]>;
   getPublishedArticles(): Promise<Article[]>;
   clearAllArticles(): Promise<void>;
+  togglePublished(id: string): Promise<Article>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -122,6 +123,15 @@ export class DatabaseStorage implements IStorage {
 
   async clearAllArticles(): Promise<void> {
     await db.delete(articles);
+  }
+
+  async togglePublished(id: string): Promise<Article> {
+    const [article] = await db
+      .update(articles)
+      .set({ published: sql`NOT ${articles.published}` })
+      .where(eq(articles.id, id))
+      .returning();
+    return article;
   }
 }
 

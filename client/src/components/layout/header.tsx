@@ -133,6 +133,13 @@ export default function Header() {
                   </div>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
+                    onClick={() => window.location.href = "/admin"}
+                    data-testid="button-admin"
+                  >
+                    <User className="mr-2 h-4 w-4" />
+                    <span>Administración</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem 
                     onClick={() => window.location.href = "/api/logout"}
                     data-testid="button-logout"
                   >
