@@ -1,0 +1,164 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Search, Menu, User, LogOut } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+
+export default function Header() {
+  // Temporarily disable authentication
+  const user = null;
+  const isAuthenticated = false;
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const navigation = [
+    { name: "Inicio", href: "/" },
+    { name: "Tendencias", href: "/#" },
+    { name: "Lifestyle", href: "/#" },
+    { name: "Belleza", href: "/#" },
+    { name: "Moda", href: "/#" },
+  ];
+
+  return (
+    <header className="bg-white shadow-md sticky top-0 z-50">
+      <div className="container mx-auto px-4">
+        <nav className="flex items-center justify-between py-4">
+          {/* Logo */}
+          <div className="flex items-center space-x-8">
+            <button 
+              onClick={() => window.location.href = "/"}
+              className="text-2xl font-heading font-bold text-primary hover:opacity-80 transition-opacity"
+              data-testid="button-logo"
+            >
+              28WH <span className="text-secondary">news</span>
+            </button>
+            
+            {/* Desktop Navigation */}
+            <div className="hidden md:flex space-x-6">
+              {navigation.map((item) => (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  className="text-magazine-gray-900 hover:text-primary transition-colors font-medium"
+                  data-testid={`link-nav-${item.name.toLowerCase()}`}
+                >
+                  {item.name}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Right Side */}
+          <div className="flex items-center space-x-4">
+            {/* Search */}
+            <div className="hidden lg:flex items-center bg-magazine-gray-100 rounded-full px-4 py-2">
+              <Search className="w-4 h-4 text-magazine-neutral mr-2" />
+              <Input
+                type="text"
+                placeholder="Buscar noticias..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="bg-transparent border-none outline-none text-sm w-48 p-0 focus-visible:ring-0"
+                data-testid="input-search"
+              />
+            </div>
+            
+            {/* Auth Section */}
+            {isAuthenticated ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-10 w-10 rounded-full" data-testid="button-user-menu">
+                    {user && user.profileImageUrl ? (
+                      <img 
+                        src={user.profileImageUrl} 
+                        alt="Profile" 
+                        className="w-full h-full rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full magazine-gradient rounded-full flex items-center justify-center">
+                        <User className="w-5 h-5 text-white" />
+                      </div>
+                    )}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end">
+                  <div className="flex items-center justify-start gap-2 p-2">
+                    <div className="flex flex-col space-y-1 leading-none">
+                      {user && user.firstName && (
+                        <p className="font-medium">{user.firstName} {user.lastName || ''}</p>
+                      )}
+                      {user && user.email && (
+                        <p className="w-[200px] truncate text-sm text-muted-foreground">
+                          {user.email}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem 
+                    onClick={() => window.location.href = "/api/logout"}
+                    data-testid="button-logout"
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Cerrar sesión</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button 
+                onClick={() => window.location.href = "/api/login"}
+                className="magazine-gradient text-white px-6 py-2 rounded-full font-medium hover:shadow-lg transition-all"
+                data-testid="button-login"
+              >
+                Iniciar Sesión
+              </Button>
+            )}
+            
+            {/* Mobile Menu */}
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" className="md:hidden" data-testid="button-mobile-menu">
+                  <Menu className="w-5 h-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[300px]">
+                <div className="flex flex-col space-y-4 mt-8">
+                  {/* Mobile Search */}
+                  <div className="flex items-center bg-magazine-gray-100 rounded-full px-4 py-2">
+                    <Search className="w-4 h-4 text-magazine-neutral mr-2" />
+                    <Input
+                      type="text"
+                      placeholder="Buscar noticias..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="bg-transparent border-none outline-none text-sm p-0 focus-visible:ring-0"
+                      data-testid="input-search-mobile"
+                    />
+                  </div>
+                  
+                  {/* Mobile Navigation */}
+                  {navigation.map((item) => (
+                    <a
+                      key={item.name}
+                      href={item.href}
+                      className="text-magazine-gray-900 hover:text-primary transition-colors font-medium py-2"
+                      data-testid={`link-mobile-${item.name.toLowerCase()}`}
+                    >
+                      {item.name}
+                    </a>
+                  ))}
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </nav>
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,123 @@
+import {
+  users,
+  articles,
+  type User,
+  type UpsertUser,
+  type Article,
+  type InsertArticle,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, sql } from "drizzle-orm";
+
+// Interface for storage operations
+export interface IStorage {
+  // User operations
+  // (IMPORTANT) these user operations are mandatory for Replit Auth.
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  
+  // Article operations
+  getArticles(): Promise<Article[]>;
+  getArticle(id: string): Promise<Article | undefined>;
+  createArticle(article: InsertArticle): Promise<Article>;
+  updateArticle(id: string, article: Partial<InsertArticle>): Promise<Article>;
+  deleteArticle(id: string): Promise<void>;
+  incrementViews(id: string): Promise<void>;
+  incrementLikes(id: string): Promise<void>;
+  getArticlesByCategory(category: string): Promise<Article[]>;
+  getPublishedArticles(): Promise<Article[]>;
+}
+
+export class DatabaseStorage implements IStorage {
+  // User operations
+  // (IMPORTANT) these user operations are mandatory for Replit Auth.
+
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Article operations
+  async getArticles(): Promise<Article[]> {
+    return await db
+      .select()
+      .from(articles)
+      .orderBy(desc(articles.createdAt));
+  }
+
+  async getPublishedArticles(): Promise<Article[]> {
+    return await db
+      .select()
+      .from(articles)
+      .where(eq(articles.published, true))
+      .orderBy(desc(articles.createdAt));
+  }
+
+  async getArticle(id: string): Promise<Article | undefined> {
+    const [article] = await db
+      .select()
+      .from(articles)
+      .where(eq(articles.id, id));
+    return article;
+  }
+
+  async createArticle(articleData: InsertArticle): Promise<Article> {
+    const [article] = await db
+      .insert(articles)
+      .values(articleData)
+      .returning();
+    return article;
+  }
+
+  async updateArticle(id: string, articleData: Partial<InsertArticle>): Promise<Article> {
+    const [article] = await db
+      .update(articles)
+      .set({ ...articleData, updatedAt: new Date() })
+      .where(eq(articles.id, id))
+      .returning();
+    return article;
+  }
+
+  async deleteArticle(id: string): Promise<void> {
+    await db.delete(articles).where(eq(articles.id, id));
+  }
+
+  async incrementViews(id: string): Promise<void> {
+    await db
+      .update(articles)
+      .set({ views: sql`${articles.views} + 1` })
+      .where(eq(articles.id, id));
+  }
+
+  async incrementLikes(id: string): Promise<void> {
+    await db
+      .update(articles)
+      .set({ likes: sql`${articles.likes} + 1` })
+      .where(eq(articles.id, id));
+  }
+
+  async getArticlesByCategory(category: string): Promise<Article[]> {
+    return await db
+      .select()
+      .from(articles)
+      .where(eq(articles.category, category))
+      .orderBy(desc(articles.createdAt));
+  }
+}
+
+export const storage = new DatabaseStorage();
