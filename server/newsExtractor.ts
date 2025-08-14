@@ -201,24 +201,41 @@ export class NewsExtractor {
   }
 
   private generateSummary(title: string): string {
-    // Generate a brief summary based on the title
-    const summaries = {
-      'empoderamiento': 'Iniciativas y programas enfocados en fortalecer el liderazgo y participación de las mujeres en diversos sectores de la sociedad mexicana.',
-      'salud': 'Desarrollos importantes en el sector salud que impactan directamente el bienestar y los derechos de las mujeres en México.',
-      'mujeres': 'Avances significativos en políticas y programas que promueven la igualdad de género y el empoderamiento femenino.',
-      'liderazgo': 'Reconocimientos y logros de mujeres líderes que están transformando sus comunidades y sectores profesionales.',
-      'educación': 'Programas educativos y de capacitación diseñados para ampliar las oportunidades de desarrollo profesional para las mujeres.',
-      'ciencia': 'Participación y reconocimiento de mujeres en campos científicos y tecnológicos, promoviendo la diversidad en STEM.'
-    };
-
+    // Generate a specific summary based on the title content
     const lowerTitle = title.toLowerCase();
-    for (const [keyword, summary] of Object.entries(summaries)) {
-      if (lowerTitle.includes(keyword)) {
-        return summary;
-      }
+    
+    // Extract key topics and create specific summaries
+    if (lowerTitle.includes('farmacéutic') || lowerTitle.includes('medicament') || lowerTitle.includes('inversion')) {
+      return `Desarrollo significativo en la industria farmacéutica mexicana que representa una oportunidad para el crecimiento del sector salud y la generación de empleo especializado.`;
     }
-
-    return 'Noticia relevante sobre el desarrollo y empoderamiento de las mujeres en México, abordando temas de actualidad en salud, liderazgo y participación social.';
+    
+    if (lowerTitle.includes('salud') || lowerTitle.includes('médic') || lowerTitle.includes('hospital') || lowerTitle.includes('prevención')) {
+      return `Avance importante en el sistema de salud mexicano que busca mejorar la atención médica y fortalecer las políticas de salud pública del país.`;
+    }
+    
+    if (lowerTitle.includes('mujer') || lowerTitle.includes('empoderamiento') || lowerTitle.includes('violeta') || lowerTitle.includes('femenin')) {
+      return `Iniciativa estratégica enfocada en promover la igualdad de género y fortalecer la participación de las mujeres en diversos ámbitos de la sociedad mexicana.`;
+    }
+    
+    if (lowerTitle.includes('liderazgo') || lowerTitle.includes('líder') || lowerTitle.includes('director') || lowerTitle.includes('ceo')) {
+      return `Reconocimiento del impacto de líderes mexicanos en la transformación de sus sectores e industrias, promoviendo el desarrollo económico y social del país.`;
+    }
+    
+    if (lowerTitle.includes('tecnología') || lowerTitle.includes('innovación') || lowerTitle.includes('ciencia') || lowerTitle.includes('investigación')) {
+      return `Avance tecnológico o científico que posiciona a México como un referente en innovación y desarrollo de soluciones para desafíos actuales.`;
+    }
+    
+    if (lowerTitle.includes('industria') || lowerTitle.includes('manufactura') || lowerTitle.includes('producción')) {
+      return `Desarrollo industrial estratégico que fortalece la competitividad de México en el mercado global y genera oportunidades de crecimiento económico.`;
+    }
+    
+    // Create a contextual summary based on the title structure
+    const words = title.split(' ');
+    if (words.length > 10) {
+      return `${title.substring(0, 120)}... Esta noticia aborda desarrollos relevantes en el ámbito nacional mexicano.`;
+    }
+    
+    return `Información actualizada sobre ${title.toLowerCase()} y su impacto en el desarrollo del país.`;
   }
 
   categorizeNews(title: string, description: string): string {
