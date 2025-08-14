@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { newsExtractor } from "./newsExtractor";
 import { insertArticleSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -141,6 +142,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching articles by category:", error);
       res.status(500).json({ message: "Failed to fetch articles" });
+    }
+  });
+
+  // Extract news from Google News
+  app.post("/api/extract-news", async (req, res) => {
+    try {
+      console.log("Iniciando extracción de noticias automática...");
+      
+      const extractedArticles = await newsExtractor.extractLatestNews();
+      
+      if (extractedArticles.length === 0) {
+        return res.status(404).json({ message: "No se encontraron noticias nuevas" });
+      }
+
+      // Save extracted articles to storage
+      const savedArticles = [];
+      for (const articleData of extractedArticles) {
+        try {
+          const article = await storage.createArticle(articleData as any);
+          savedArticles.push(article);
+        } catch (error) {
+          console.error("Error guardando artículo:", error);
+        }
+      }
+
+      res.json({ 
+        message: `Se extrajeron y guardaron ${savedArticles.length} noticias nuevas`,
+        articles: savedArticles 
+      });
+    } catch (error) {
+      console.error("Error en extracción de noticias:", error);
+      res.status(500).json({ 
+        message: "Error al extraer noticias", 
+        error: error instanceof Error ? error.message : String(error) 
+      });
     }
   });
 

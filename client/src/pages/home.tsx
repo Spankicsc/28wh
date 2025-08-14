@@ -8,6 +8,7 @@ import Footer from "@/components/layout/footer";
 import CommercialBanner from "@/components/ui/commercial-banner";
 import ArticleCard from "@/components/ui/article-card";
 import Newsletter from "@/components/ui/newsletter";
+import NewsExtractor from "@/components/ui/news-extractor";
 import { Article } from "@shared/schema";
 
 export default function Home() {
@@ -128,6 +129,11 @@ export default function Home() {
               </div>
             </div>
           )}
+
+          {/* News Extractor */}
+          <div className="mb-16">
+            <NewsExtractor />
+          </div>
 
           {/* Articles Grid */}
           {regularArticles.length > 0 && (
