@@ -46,7 +46,7 @@ export default function ArticleCard({ article }: ArticleCardProps) {
                 {article.authorId.charAt(0).toUpperCase()}
               </span>
             </div>
-            <span className="text-sm font-medium text-magazine-gray-900">Editor</span>
+            <span className="text-sm font-medium text-magazine-gray-900">ConsultorSalud México</span>
           </div>
           
           <div className="flex items-center space-x-3 text-magazine-neutral">
