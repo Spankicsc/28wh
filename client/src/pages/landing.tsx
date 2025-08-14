@@ -136,9 +136,8 @@ export default function Landing() {
       </section>
 
       <Newsletter />
-      <Footer />
       
-      {/* Features Section - Moved below footer */}
+      {/* Features Section - Moved above footer */}
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
@@ -189,6 +188,8 @@ export default function Landing() {
           </div>
         </div>
       </section>
+      
+      <Footer />
     </div>
   );
 }
