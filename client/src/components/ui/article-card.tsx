@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { Article } from "@shared/schema";
-import { Eye, Heart, ImageIcon } from "lucide-react";
+import { Eye, Heart } from "lucide-react";
 
 interface ArticleCardProps {
   article: Article;
@@ -18,28 +17,6 @@ function cleanMarkdownText(text: string): string {
     .trim();
 }
 
-// Component for handling image loading with fallback
-function ArticleImage({ src, alt, className }: { src?: string | null; alt: string; className: string }) {
-  const [imageError, setImageError] = useState(false);
-
-  if (!src || imageError) {
-    return (
-      <div className={`${className} bg-gray-100 flex items-center justify-center`}>
-        <ImageIcon className="w-8 h-8 text-gray-400" />
-      </div>
-    );
-  }
-
-  return (
-    <img 
-      src={src} 
-      alt={alt}
-      className={className}
-      onError={() => setImageError(true)}
-    />
-  );
-}
-
 export default function ArticleCard({ article }: ArticleCardProps) {
   const handleClick = () => {
     window.location.href = `/article/${article.id}`;
@@ -51,7 +28,7 @@ export default function ArticleCard({ article }: ArticleCardProps) {
       className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group magazine-card-hover"
       data-testid={`card-article-${article.id}`}
     >
-      <ArticleImage 
+      <img 
         src={article.imageUrl} 
         alt={article.title}
         className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"

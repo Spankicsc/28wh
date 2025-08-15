@@ -4,11 +4,7 @@ import { Article } from "@shared/schema";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw, Trash2, Plus, ImageIcon } from "lucide-react";
+import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw, Trash2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -25,34 +21,10 @@ function cleanMarkdownText(text: string): string {
     .trim();
 }
 
-// Component for handling image loading with fallback
-function ArticleImage({ src, alt, className }: { src?: string | null; alt: string; className: string }) {
-  const [imageError, setImageError] = useState(false);
-
-  if (!src || imageError) {
-    return (
-      <div className={`${className} bg-gray-100 flex items-center justify-center`}>
-        <ImageIcon className="w-8 h-8 text-gray-400" />
-      </div>
-    );
-  }
-
-  return (
-    <img 
-      src={src} 
-      alt={alt}
-      className={className}
-      onError={() => setImageError(true)}
-    />
-  );
-}
-
 export default function Admin() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [customRssUrl, setCustomRssUrl] = useState("");
-  const [selectedFilter, setSelectedFilter] = useState<'all' | 'published' | 'pending'>('all');
 
   const { data: articles, isLoading } = useQuery<Article[]>({
     queryKey: ["/api/admin/articles"],
@@ -131,30 +103,6 @@ export default function Admin() {
     },
   });
 
-  const customRssMutation = useMutation({
-    mutationFn: async (rssUrl: string) => {
-      const response = await apiRequest('POST', '/api/extract-custom-rss', { rssUrl });
-      return response.json();
-    },
-    onSuccess: (data: any) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
-      setCustomRssUrl("");
-      toast({
-        title: "¡RSS personalizado procesado!",
-        description: data.message || "Se han extraído las noticias del RSS personalizado",
-      });
-    },
-    onError: (error) => {
-      console.error('Error procesando RSS personalizado:', error);
-      toast({
-        title: "Error",
-        description: "No se pudo procesar el RSS personalizado. Verifica la URL y el formato.",
-        variant: "destructive",
-      });
-    },
-  });
-
   const handleTogglePublished = (articleId: string) => {
     togglePublishedMutation.mutate(articleId);
   };
@@ -164,31 +112,6 @@ export default function Admin() {
       deleteArticleMutation.mutate(articleId);
     }
   };
-
-  const handleCustomRssSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!customRssUrl.trim()) {
-      toast({
-        title: "Error",
-        description: "Por favor ingresa una URL de RSS válida",
-        variant: "destructive",
-      });
-      return;
-    }
-    customRssMutation.mutate(customRssUrl.trim());
-  };
-
-  // Filter articles based on selected filter
-  const filteredArticles = articles?.filter(article => {
-    switch (selectedFilter) {
-      case 'published':
-        return article.published;
-      case 'pending':
-        return !article.published;
-      default:
-        return true;
-    }
-  }) || [];
 
   if (authLoading) {
     return (
@@ -260,124 +183,27 @@ export default function Admin() {
           </div>
         ) : articles && articles.length > 0 ? (
           <div className="space-y-6">
-            {/* Formulario RSS Personalizado */}
-            <Card className="bg-white shadow-lg">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-primary" />
-                  RSS Personalizado
-                </CardTitle>
-                <CardDescription>
-                  Ingresa una URL de RSS en formato JSON para extraer noticias personalizadas como borradores
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleCustomRssSubmit} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="custom-rss">URL del RSS (formato JSON)</Label>
-                    <Input
-                      id="custom-rss"
-                      type="url"
-                      placeholder="https://ejemplo.com/rss.json"
-                      value={customRssUrl}
-                      onChange={(e) => setCustomRssUrl(e.target.value)}
-                      className="w-full"
-                      data-testid="input-custom-rss"
-                    />
-                    <p className="text-sm text-muted-foreground">
-                      Ejemplo: https://rss.app/feeds/v1.1/_LnEf3dnl0Lsp33YH.json
-                    </p>
-                  </div>
-                  <Button
-                    type="submit"
-                    disabled={customRssMutation.isPending || !customRssUrl.trim()}
-                    className="magazine-gradient text-white"
-                    data-testid="button-extract-custom-rss"
-                  >
-                    {customRssMutation.isPending ? (
-                      <>
-                        <Clock className="w-4 h-4 mr-2 animate-spin" />
-                        Procesando RSS...
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="w-4 h-4 mr-2" />
-                        Extraer Noticias
-                      </>
-                    )}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-
             <div className="flex flex-col lg:flex-row gap-4 mb-6">
-              {/* Filtros de estadísticas (botones) */}
+              {/* Estadísticas */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 flex-1">
-                <Button
-                  onClick={() => setSelectedFilter('all')}
-                  variant={selectedFilter === 'all' ? 'default' : 'outline'}
-                  className={`p-4 h-auto text-center flex flex-col rounded-xl shadow-sm transition-all ${
-                    selectedFilter === 'all' 
-                      ? 'bg-magazine-gray-900 text-white hover:bg-magazine-gray-800' 
-                      : 'bg-white hover:bg-gray-50'
-                  }`}
-                  data-testid="filter-all"
-                >
-                  <div className={`text-2xl font-bold ${
-                    selectedFilter === 'all' ? 'text-white' : 'text-magazine-gray-900'
-                  }`}>
+                <div className="bg-white rounded-xl shadow-sm p-4 text-center">
+                  <div className="text-2xl font-bold text-magazine-gray-900">
                     {articles.length}
                   </div>
-                  <div className={`text-sm ${
-                    selectedFilter === 'all' ? 'text-gray-200' : 'text-magazine-neutral'
-                  }`}>
-                    Total Artículos
-                  </div>
-                </Button>
-                
-                <Button
-                  onClick={() => setSelectedFilter('published')}
-                  variant={selectedFilter === 'published' ? 'default' : 'outline'}
-                  className={`p-4 h-auto text-center flex flex-col rounded-xl shadow-sm transition-all ${
-                    selectedFilter === 'published' 
-                      ? 'bg-green-600 text-white hover:bg-green-700' 
-                      : 'bg-green-50 hover:bg-green-100'
-                  }`}
-                  data-testid="filter-published"
-                >
-                  <div className={`text-2xl font-bold ${
-                    selectedFilter === 'published' ? 'text-white' : 'text-green-600'
-                  }`}>
+                  <div className="text-sm text-magazine-neutral">Total Artículos</div>
+                </div>
+                <div className="bg-green-50 rounded-xl shadow-sm p-4 text-center">
+                  <div className="text-2xl font-bold text-green-600">
                     {articles.filter(a => a.published).length}
                   </div>
-                  <div className={`text-sm ${
-                    selectedFilter === 'published' ? 'text-green-100' : 'text-green-700'
-                  }`}>
-                    Publicados
-                  </div>
-                </Button>
-                
-                <Button
-                  onClick={() => setSelectedFilter('pending')}
-                  variant={selectedFilter === 'pending' ? 'default' : 'outline'}
-                  className={`p-4 h-auto text-center flex flex-col rounded-xl shadow-sm transition-all ${
-                    selectedFilter === 'pending' 
-                      ? 'bg-orange-600 text-white hover:bg-orange-700' 
-                      : 'bg-orange-50 hover:bg-orange-100'
-                  }`}
-                  data-testid="filter-pending"
-                >
-                  <div className={`text-2xl font-bold ${
-                    selectedFilter === 'pending' ? 'text-white' : 'text-orange-600'
-                  }`}>
+                  <div className="text-sm text-green-700">Publicados</div>
+                </div>
+                <div className="bg-orange-50 rounded-xl shadow-sm p-4 text-center">
+                  <div className="text-2xl font-bold text-orange-600">
                     {articles.filter(a => !a.published).length}
                   </div>
-                  <div className={`text-sm ${
-                    selectedFilter === 'pending' ? 'text-orange-100' : 'text-orange-700'
-                  }`}>
-                    Pendientes
-                  </div>
-                </Button>
+                  <div className="text-sm text-orange-700">Pendientes</div>
+                </div>
               </div>
               
               {/* Botón de actualizar noticias */}
@@ -403,26 +229,7 @@ export default function Admin() {
               </div>
             </div>
 
-            {/* Indicador de filtro activo */}
-            {selectedFilter !== 'all' && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-blue-700">
-                    Mostrando {filteredArticles.length} artículos {selectedFilter === 'published' ? 'publicados' : 'pendientes'}
-                  </span>
-                  <Button
-                    onClick={() => setSelectedFilter('all')}
-                    variant="ghost"
-                    size="sm"
-                    className="text-blue-600 hover:text-blue-800"
-                  >
-                    Mostrar todos
-                  </Button>
-                </div>
-              </div>
-            )}
-
-            {filteredArticles.map((article) => (
+            {articles.map((article) => (
               <div 
                 key={article.id} 
                 className={`bg-white rounded-2xl shadow-lg p-6 border-l-4 transition-all duration-300 ${
@@ -434,7 +241,7 @@ export default function Admin() {
                 <div className="flex items-start gap-6">
                   {/* Imagen del artículo */}
                   <div className="flex-shrink-0">
-                    <ArticleImage 
+                    <img 
                       src={article.imageUrl} 
                       alt={article.title}
                       className="w-32 h-20 object-cover rounded-lg"
