@@ -60,7 +60,14 @@ export class NewsExtractor {
         'ciudadania-express.com': 'Ciudadanía Express',
         'jorgecastronoriega.com': 'Jorge Castro Noriega',
         'twitter.com': 'El Debate',
-        'x.com': 'El Debate'
+        'x.com': 'El Debate',
+        'mundoejecutivo.com.mx': 'Mundo Ejecutivo México',
+        'www.mundoejecutivo.com.mx': 'Mundo Ejecutivo México',
+        'forbes.com.mx': 'Forbes México',
+        'forbes.com': 'Forbes',
+        'expansion.mx': 'Expansión México',
+        'milenio.com': 'Milenio',
+        'eluniversal.com.mx': 'El Universal México'
       };
       
       // Check for exact domain match
@@ -76,8 +83,11 @@ export class NewsExtractor {
       }
       
       // Fallback: extract readable name from domain
-      return domain.split('.')[0]
-        .replace(/^www\./, '')
+      // Remove www. first, then process
+      let cleanDomain = domain.replace(/^www\./, '');
+      let mainDomain = cleanDomain.split('.')[0];
+      
+      return mainDomain
         .split(/[-_]/)
         .map(word => word.charAt(0).toUpperCase() + word.slice(1))
         .join(' ');
