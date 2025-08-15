@@ -636,6 +636,270 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // NUEVO: Diagnóstico específico de rendimiento para comparar development vs production
+  app.post("/api/debug/performance-comparison", isAuthenticated, async (req, res) => {
+    try {
+      console.log('=== DIAGNÓSTICO DE RENDIMIENTO ===');
+      
+      const performanceMetrics = {
+        timestamp: new Date().toISOString(),
+        environment: process.env.NODE_ENV || 'development',
+        
+        // Test RSS Feed Performance
+        rssPerformance: {},
+        
+        // Test GPT Performance  
+        gptPerformance: {},
+        
+        // Database Performance
+        databasePerformance: {},
+        
+        // Memory and System Info
+        systemInfo: {
+          nodeVersion: process.version,
+          platform: process.platform,
+          arch: process.arch,
+          memoryUsage: process.memoryUsage(),
+          uptime: process.uptime()
+        },
+        
+        // Current Article Statistics
+        articleStats: {}
+      };
+
+      // Test 1: RSS Feed extraction with timing
+      console.log('Testing RSS Feed performance...');
+      try {
+        const rssStartTime = Date.now();
+        const rssArticles = await newsExtractor.extractNewsFromRSSFeed();
+        const rssEndTime = Date.now();
+        
+        performanceMetrics.rssPerformance = {
+          success: true,
+          durationMs: rssEndTime - rssStartTime,
+          articlesExtracted: rssArticles.length,
+          averageTimePerArticle: rssArticles.length > 0 ? (rssEndTime - rssStartTime) / rssArticles.length : 0,
+          sampleTitles: rssArticles.slice(0, 3).map(a => a.title)
+        };
+        
+      } catch (error) {
+        performanceMetrics.rssPerformance = {
+          success: false,
+          error: error instanceof Error ? error.message : String(error)
+        };
+      }
+
+      // Test 2: GPT Search with detailed timing
+      console.log('Testing GPT Search performance...');
+      try {
+        const gptStartTime = Date.now();
+        const gptArticles = await newsExtractor.searchWomenEmpowermentNews();
+        const gptEndTime = Date.now();
+        
+        performanceMetrics.gptPerformance = {
+          success: true,
+          durationMs: gptEndTime - gptStartTime,
+          articlesFound: gptArticles.length,
+          averageTimePerArticle: gptArticles.length > 0 ? (gptEndTime - gptStartTime) / gptArticles.length : 0,
+          sampleTitles: gptArticles.slice(0, 3).map(a => a.title),
+          credibilityChecks: gptArticles.filter(a => a.sourceUrl).length
+        };
+        
+      } catch (error) {
+        performanceMetrics.gptPerformance = {
+          success: false,
+          error: error instanceof Error ? error.message : String(error)
+        };
+      }
+
+      // Test 3: Database performance
+      console.log('Testing database performance...');
+      try {
+        const dbStartTime = Date.now();
+        const allArticles = await storage.getArticles();
+        const publishedArticles = await storage.getPublishedArticles();
+        const dbEndTime = Date.now();
+        
+        // Get article creation distribution by day
+        const articlesByDay = allArticles.reduce((acc, article) => {
+          const day = new Date(article.createdAt!).toDateString();
+          acc[day] = (acc[day] || 0) + 1;
+          return acc;
+        }, {} as Record<string, number>);
+        
+        performanceMetrics.databasePerformance = {
+          success: true,
+          queryDurationMs: dbEndTime - dbStartTime,
+          totalArticles: allArticles.length,
+          publishedArticles: publishedArticles.length,
+          pendingArticles: allArticles.length - publishedArticles.length,
+          recentArticles: allArticles.filter(a => {
+            const hoursDiff = (Date.now() - new Date(a.createdAt!).getTime()) / (1000 * 60 * 60);
+            return hoursDiff <= 24;
+          }).length,
+          articlesByDay: Object.keys(articlesByDay).length > 5 ? 
+            Object.fromEntries(Object.entries(articlesByDay).slice(-5)) : 
+            articlesByDay
+        };
+        
+        performanceMetrics.articleStats = {
+          total: allArticles.length,
+          published: publishedArticles.length,
+          pending: allArticles.length - publishedArticles.length,
+          recent24h: allArticles.filter(a => {
+            const hoursDiff = (Date.now() - new Date(a.createdAt!).getTime()) / (1000 * 60 * 60);
+            return hoursDiff <= 24;
+          }).length,
+          mediaSourceDistribution: allArticles.reduce((acc, article) => {
+            const source = article.mediaName || 'Unknown';
+            acc[source] = (acc[source] || 0) + 1;
+            return acc;
+          }, {} as Record<string, number>)
+        };
+        
+      } catch (error) {
+        performanceMetrics.databasePerformance = {
+          success: false,
+          error: error instanceof Error ? error.message : String(error)
+        };
+      }
+
+      console.log('=== MÉTRICAS DE RENDIMIENTO COMPLETADAS ===');
+      console.log(`RSS: ${performanceMetrics.rssPerformance.success ? `${performanceMetrics.rssPerformance.articlesExtracted} artículos en ${performanceMetrics.rssPerformance.durationMs}ms` : 'Error'}`);
+      console.log(`GPT: ${performanceMetrics.gptPerformance.success ? `${performanceMetrics.gptPerformance.articlesFound} artículos en ${performanceMetrics.gptPerformance.durationMs}ms` : 'Error'}`);
+      console.log(`DB: ${performanceMetrics.articleStats.total} artículos totales`);
+      
+      res.json({
+        success: true,
+        message: 'Diagnóstico de rendimiento completado',
+        metrics: performanceMetrics,
+        summary: {
+          environment: performanceMetrics.environment,
+          rssArticles: performanceMetrics.rssPerformance.articlesExtracted || 0,
+          gptArticles: performanceMetrics.gptPerformance.articlesFound || 0,
+          totalArticles: performanceMetrics.articleStats.total || 0,
+          rssTimeMs: performanceMetrics.rssPerformance.durationMs || 0,
+          gptTimeMs: performanceMetrics.gptPerformance.durationMs || 0,
+          memoryUsageMB: Math.round((performanceMetrics.systemInfo.memoryUsage.heapUsed || 0) / 1024 / 1024)
+        }
+      });
+      
+    } catch (error) {
+      console.error('Error en diagnóstico de rendimiento:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Error en diagnóstico de rendimiento',
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  // NUEVO: Test de carga y límites para simular condiciones de producción
+  app.post("/api/debug/load-test", isAuthenticated, async (req, res) => {
+    try {
+      console.log('=== TEST DE CARGA Y LÍMITES ===');
+      
+      const loadTestResults = {
+        timestamp: new Date().toISOString(),
+        environment: process.env.NODE_ENV || 'development',
+        tests: []
+      };
+
+      // Test 1: Múltiples requests RSS concurrentes
+      console.log('Testing concurrent RSS requests...');
+      try {
+        const concurrentRssPromises = Array(3).fill(null).map(async () => {
+          const startTime = Date.now();
+          const articles = await newsExtractor.extractNewsFromRSSFeed();
+          return {
+            durationMs: Date.now() - startTime,
+            articleCount: articles.length
+          };
+        });
+        
+        const rssResults = await Promise.allSettled(concurrentRssPromises);
+        loadTestResults.tests.push({
+          name: 'Concurrent RSS Requests',
+          success: rssResults.every(r => r.status === 'fulfilled'),
+          results: rssResults.map(r => r.status === 'fulfilled' ? r.value : { error: r.reason })
+        });
+        
+      } catch (error) {
+        loadTestResults.tests.push({
+          name: 'Concurrent RSS Requests',
+          success: false,
+          error: error instanceof Error ? error.message : String(error)
+        });
+      }
+
+      // Test 2: Timeout behavior
+      console.log('Testing timeout behavior...');
+      try {
+        const timeoutTest = await Promise.race([
+          newsExtractor.extractNewsFromRSSFeed(),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout after 30s')), 30000))
+        ]);
+        
+        loadTestResults.tests.push({
+          name: 'Timeout Test (30s)',
+          success: true,
+          message: 'Completed within timeout limit'
+        });
+        
+      } catch (error) {
+        loadTestResults.tests.push({
+          name: 'Timeout Test (30s)',
+          success: false,
+          error: error instanceof Error ? error.message : String(error)
+        });
+      }
+
+      res.json({
+        success: true,
+        message: 'Test de carga completado',
+        results: loadTestResults
+      });
+      
+    } catch (error) {
+      console.error('Error en test de carga:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Error en test de carga',
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  // NUEVO: Performance comparison endpoint
+  app.post("/api/debug/performance-comparison", isAuthenticated, async (req, res) => {
+    try {
+      const { runPerformanceComparison } = await import('./performance-debug');
+      await storage.ensureSystemUsers();
+      const metrics = await runPerformanceComparison();
+      
+      res.json({
+        success: true,
+        message: 'Diagnóstico de rendimiento completado',
+        metrics,
+        summary: {
+          environment: metrics.environment,
+          rssArticles: metrics.rssPerformance.articlesExtracted || 0,
+          gptArticles: metrics.gptPerformance.articlesFound || 0,
+          totalArticles: metrics.databaseStats.totalArticles || 0,
+          rssTimeMs: metrics.rssPerformance.durationMs || 0,
+          gptTimeMs: metrics.gptPerformance.durationMs || 0,
+          memoryUsageMB: metrics.systemInfo.memoryUsageMB
+        }
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Error en diagnóstico de rendimiento',
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
   // Test image extraction from real news sources
   app.post("/api/test-image-extraction", async (req, res) => {
     try {

@@ -625,7 +625,7 @@ export default function Admin() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid md:grid-cols-2 gap-4 mb-4">
+                <div className="grid md:grid-cols-3 gap-4 mb-4">
                   <DiagnosticButton
                     title="Diagnóstico Completo"
                     description="Verifica conectividad, APIs y base de datos"
@@ -641,14 +641,23 @@ export default function Admin() {
                     color="purple"
                     requiresAuth
                   />
+                  <DiagnosticButton
+                    title="Test Performance"
+                    description="Compara rendimiento vs producción"
+                    endpoint="/api/debug/performance-comparison"
+                    method="POST"
+                    color="green"
+                    requiresAuth
+                  />
                 </div>
                 <div className="bg-yellow-100 p-3 rounded-lg text-sm text-yellow-700">
-                  <strong>📋 Guía de Diagnóstico para Producción:</strong>
+                  <strong>📋 Diagnóstico del Problema de Producción:</strong>
                   <div className="mt-2 space-y-1">
-                    <div><strong>1. En desarrollo (aquí):</strong> Ejecuta "Diagnóstico Completo" para verificar que todo funcione</div>
-                    <div><strong>2. En producción:</strong> Accede a tu deployment y prueba la misma URL: <code className="bg-yellow-200 px-1 rounded">/api/debug/system-check</code></div>
-                    <div><strong>3. Compara resultados:</strong> Identifica qué componente falla en producción vs desarrollo</div>
-                    <div><strong>4. Problemas típicos:</strong> OPENAI_API_KEY faltante, conectividad bloqueada, timeouts</div>
+                    <div><strong>Problema identificado:</strong> Menor cantidad de artículos en producción (desarrollo: 193, producción: mucho menos)</div>
+                    <div><strong>1. Test Performance:</strong> Ejecuta "Test Performance" aqui para medir RSS y GPT</div>
+                    <div><strong>2. En producción:</strong> Ejecuta <code className="bg-yellow-200 px-1 rounded">/api/debug/performance-comparison</code></div>
+                    <div><strong>3. Compara tiempos:</strong> RSS y GPT pueden tener timeouts en producción</div>
+                    <div><strong>4. Posibles causas:</strong> Timeouts más cortos, rate limiting, menos memoria/CPU</div>
                   </div>
                 </div>
               </CardContent>
