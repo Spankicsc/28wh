@@ -424,6 +424,218 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // NUEVO: Diagnóstico completo del sistema de noticias
+  app.get("/api/debug/system-check", async (req, res) => {
+    try {
+      console.log('=== DIAGNÓSTICO COMPLETO DEL SISTEMA ===');
+      
+      const diagnostics = {
+        timestamp: new Date().toISOString(),
+        environment: process.env.NODE_ENV || 'development',
+        
+        // Verificar variables de entorno críticas
+        environmentVariables: {
+          OPENAI_API_KEY: !!process.env.OPENAI_API_KEY,
+          DATABASE_URL: !!process.env.DATABASE_URL,
+          NODE_ENV: process.env.NODE_ENV || 'not-set'
+        },
+        
+        // Test de conectividad básica
+        connectivity: {},
+        
+        // Test de OpenAI
+        openaiTest: {},
+        
+        // Test de RSS Feed
+        rssTest: {},
+        
+        // Test de base de datos
+        databaseTest: {}
+      };
+
+      // Test 1: Verificar RSS Feed
+      console.log('Testing RSS Feed connectivity...');
+      try {
+        const rssResponse = await fetch('https://rss.app/feeds/v1.1/_LnEf3dnl0Lsp33YH.json', {
+          method: 'GET',
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (compatible; NewsBot/1.0)',
+            'Accept': 'application/json'
+          },
+          signal: AbortSignal.timeout(10000)
+        });
+        
+        diagnostics.rssTest = {
+          accessible: rssResponse.ok,
+          status: rssResponse.status,
+          statusText: rssResponse.statusText,
+          contentType: rssResponse.headers.get('content-type')
+        };
+        
+        if (rssResponse.ok) {
+          const rssData = await rssResponse.json();
+          diagnostics.rssTest.itemCount = rssData.items?.length || 0;
+        }
+        
+      } catch (error) {
+        diagnostics.rssTest = {
+          accessible: false,
+          error: error instanceof Error ? error.message : String(error)
+        };
+      }
+
+      // Test 2: Verificar OpenAI API
+      console.log('Testing OpenAI API...');
+      if (process.env.OPENAI_API_KEY) {
+        try {
+          const { newsExtractor } = await import('./newsExtractor');
+          const testCompletion = await newsExtractor['openai'].chat.completions.create({
+            model: "gpt-4o",
+            messages: [{ role: "user", content: "Responde solo con 'OK' si recibes este mensaje." }],
+            max_tokens: 10
+          });
+          
+          diagnostics.openaiTest = {
+            accessible: true,
+            response: testCompletion.choices[0]?.message?.content || 'No response',
+            model: testCompletion.model,
+            usage: testCompletion.usage
+          };
+          
+        } catch (error) {
+          diagnostics.openaiTest = {
+            accessible: false,
+            error: error instanceof Error ? error.message : String(error),
+            errorType: error instanceof Error ? error.constructor.name : 'Unknown'
+          };
+        }
+      } else {
+        diagnostics.openaiTest = {
+          accessible: false,
+          error: 'OPENAI_API_KEY no está configurada'
+        };
+      }
+
+      // Test 3: Verificar conectividad externa
+      console.log('Testing external connectivity...');
+      const testUrls = [
+        'https://httpbin.org/status/200',
+        'https://api.openai.com',
+        'https://consultorsalud.com.mx'
+      ];
+      
+      for (const testUrl of testUrls) {
+        try {
+          const response = await fetch(testUrl, {
+            method: 'HEAD',
+            signal: AbortSignal.timeout(5000)
+          });
+          
+          diagnostics.connectivity[testUrl] = {
+            accessible: response.ok,
+            status: response.status
+          };
+        } catch (error) {
+          diagnostics.connectivity[testUrl] = {
+            accessible: false,
+            error: error instanceof Error ? error.message : String(error)
+          };
+        }
+      }
+
+      // Test 4: Verificar base de datos
+      console.log('Testing database...');
+      try {
+        const articles = await storage.getArticles();
+        diagnostics.databaseTest = {
+          accessible: true,
+          articleCount: articles.length,
+          recentArticles: articles.slice(0, 3).map(a => ({ id: a.id, title: a.title, createdAt: a.createdAt }))
+        };
+      } catch (error) {
+        diagnostics.databaseTest = {
+          accessible: false,
+          error: error instanceof Error ? error.message : String(error)
+        };
+      }
+
+      console.log('=== DIAGNÓSTICO COMPLETADO ===');
+      console.log(JSON.stringify(diagnostics, null, 2));
+      
+      res.json({
+        success: true,
+        message: 'Diagnóstico completo del sistema',
+        diagnostics
+      });
+      
+    } catch (error) {
+      console.error('Error en diagnóstico del sistema:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Error en diagnóstico del sistema',
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  // Test específico del GPT News Search con logging detallado
+  app.post("/api/debug/test-gpt-search", isAuthenticated, async (req, res) => {
+    try {
+      console.log('=== TEST GPT SEARCH ===');
+      
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(500).json({
+          success: false,
+          error: 'OPENAI_API_KEY no está configurada en el entorno'
+        });
+      }
+
+      console.log('OpenAI API Key presente, iniciando test...');
+      
+      // Ensure system users exist first
+      await storage.ensureSystemUsers();
+      console.log('Usuarios del sistema verificados');
+      
+      console.log('Llamando a searchWomenEmpowermentNews...');
+      const startTime = Date.now();
+      const gptArticles = await newsExtractor.searchWomenEmpowermentNews();
+      const endTime = Date.now();
+      
+      console.log(`GPT Search completado en ${endTime - startTime}ms`);
+      console.log(`Artículos encontrados: ${gptArticles.length}`);
+      
+      if (gptArticles.length > 0) {
+        console.log('Primeros 3 artículos:');
+        gptArticles.slice(0, 3).forEach((article, index) => {
+          console.log(`${index + 1}. ${article.title}`);
+          console.log(`   Fuente: ${article.mediaName}`);
+          console.log(`   URL: ${article.sourceUrl}`);
+        });
+      }
+      
+      res.json({
+        success: true,
+        message: `Test GPT completado en ${endTime - startTime}ms`,
+        articleCount: gptArticles.length,
+        articles: gptArticles.slice(0, 5), // Solo primeros 5 para no saturar la respuesta
+        timing: {
+          startTime: new Date(startTime).toISOString(),
+          endTime: new Date(endTime).toISOString(),
+          durationMs: endTime - startTime
+        }
+      });
+      
+    } catch (error) {
+      console.error('Error en test GPT:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Error en test de GPT search',
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined
+      });
+    }
+  });
+
   // Test image extraction from real news sources
   app.post("/api/test-image-extraction", async (req, res) => {
     try {

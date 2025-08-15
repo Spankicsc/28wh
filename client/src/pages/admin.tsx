@@ -47,6 +47,130 @@ function ArticleImage({ src, alt, className }: { src?: string | null; alt: strin
   );
 }
 
+// Diagnostic Button Component
+function DiagnosticButton({ 
+  title, 
+  description, 
+  endpoint, 
+  method = "GET", 
+  color = "blue", 
+  requiresAuth = false 
+}: { 
+  title: string; 
+  description: string; 
+  endpoint: string; 
+  method?: "GET" | "POST"; 
+  color?: "blue" | "purple" | "green"; 
+  requiresAuth?: boolean;
+}) {
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
+  const [lastResult, setLastResult] = useState<any>(null);
+
+  const colorClasses = {
+    blue: "bg-blue-600 hover:bg-blue-700 border-blue-200",
+    purple: "bg-purple-600 hover:bg-purple-700 border-purple-200",
+    green: "bg-green-600 hover:bg-green-700 border-green-200"
+  };
+
+  const handleTest = async () => {
+    setIsLoading(true);
+    try {
+      const options: RequestInit = {
+        method,
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      };
+      
+      if (requiresAuth) {
+        options.credentials = 'include';
+      }
+      
+      if (method === 'POST') {
+        options.body = JSON.stringify({});
+      }
+
+      const response = await fetch(endpoint, options);
+      const data = await response.json();
+      
+      setLastResult(data);
+      
+      if (response.ok) {
+        toast({
+          title: "✅ Test Exitoso",
+          description: `${title} completado correctamente`,
+        });
+        
+        // Log detailed results to console
+        console.log(`=== RESULTADO ${title.toUpperCase()} ===`);
+        console.log(JSON.stringify(data, null, 2));
+        
+      } else {
+        toast({
+          title: "❌ Test Fallido",
+          description: data.message || `Error en ${title}`,
+          variant: "destructive",
+        });
+        console.error(`Error en ${title}:`, data);
+      }
+      
+    } catch (error) {
+      console.error(`Error ejecutando ${title}:`, error);
+      toast({
+        title: "❌ Error de Conexión",
+        description: `No se pudo ejecutar ${title}`,
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="p-4 border rounded-lg">
+        <h4 className="font-semibold text-gray-900 mb-1">{title}</h4>
+        <p className="text-sm text-gray-600 mb-3">{description}</p>
+        <Button
+          onClick={handleTest}
+          disabled={isLoading}
+          className={`${colorClasses[color]} text-white text-sm`}
+          size="sm"
+        >
+          {isLoading ? (
+            <>
+              <Clock className="w-4 h-4 mr-2 animate-spin" />
+              Ejecutando...
+            </>
+          ) : (
+            `🔍 Ejecutar ${title}`
+          )}
+        </Button>
+      </div>
+      
+      {lastResult && (
+        <div className="text-xs bg-gray-100 p-3 rounded border">
+          <strong>Último resultado:</strong>
+          <div className="mt-1 font-mono">
+            {lastResult.success ? "✅ Exitoso" : "❌ Fallido"} - {lastResult.message}
+          </div>
+          {lastResult.diagnostics && (
+            <div className="mt-2">
+              <div>🔧 OpenAI: {lastResult.diagnostics.openaiTest.accessible ? "✅ OK" : "❌ Error"}</div>
+              <div>📡 RSS: {lastResult.diagnostics.rssTest.accessible ? "✅ OK" : "❌ Error"}</div>
+              <div>💾 DB: {lastResult.diagnostics.databaseTest.accessible ? "✅ OK" : "❌ Error"}</div>
+            </div>
+          )}
+          {lastResult.articleCount && (
+            <div className="mt-1">📰 Artículos encontrados: {lastResult.articleCount}</div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Admin() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
@@ -487,6 +611,46 @@ export default function Admin() {
                     )}
                   </Button>
                 </form>
+              </CardContent>
+            </Card>
+
+            {/* Sistema de Diagnóstico para Production Debugging */}
+            <Card className="bg-red-50 border-red-200 shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-red-700">
+                  🔧 Sistema de Diagnóstico - Production Debug
+                </CardTitle>
+                <CardDescription className="text-red-600">
+                  Herramientas para diagnosticar problemas en el deployment de producción
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid md:grid-cols-2 gap-4 mb-4">
+                  <DiagnosticButton
+                    title="Diagnóstico Completo"
+                    description="Verifica conectividad, APIs y base de datos"
+                    endpoint="/api/debug/system-check"
+                    method="GET"
+                    color="blue"
+                  />
+                  <DiagnosticButton
+                    title="Test GPT Search"
+                    description="Prueba específica del sistema GPT"
+                    endpoint="/api/debug/test-gpt-search"
+                    method="POST"
+                    color="purple"
+                    requiresAuth
+                  />
+                </div>
+                <div className="bg-yellow-100 p-3 rounded-lg text-sm text-yellow-700">
+                  <strong>📋 Guía de Diagnóstico para Producción:</strong>
+                  <div className="mt-2 space-y-1">
+                    <div><strong>1. En desarrollo (aquí):</strong> Ejecuta "Diagnóstico Completo" para verificar que todo funcione</div>
+                    <div><strong>2. En producción:</strong> Accede a tu deployment y prueba la misma URL: <code className="bg-yellow-200 px-1 rounded">/api/debug/system-check</code></div>
+                    <div><strong>3. Compara resultados:</strong> Identifica qué componente falla en producción vs desarrollo</div>
+                    <div><strong>4. Problemas típicos:</strong> OPENAI_API_KEY faltante, conectividad bloqueada, timeouts</div>
+                  </div>
+                </div>
               </CardContent>
             </Card>
 
