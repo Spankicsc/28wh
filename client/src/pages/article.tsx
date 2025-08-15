@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -6,7 +7,7 @@ import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
 import { Article } from "@shared/schema";
-import { ArrowLeft, Eye, Heart } from "lucide-react";
+import { ArrowLeft, Eye, Heart, ImageIcon } from "lucide-react";
 
 // Función para limpiar texto markdown del summary
 function cleanMarkdownText(text: string): string {
@@ -29,6 +30,28 @@ function cleanMarkdownContent(text: string): string {
     .replace(/\*(.*?)\*/g, '<em>$1</em>') // Convertir cursivas a HTML
     .replace(/#{1,6}\s+/g, '') // Remover headers # ## ###
     .trim();
+}
+
+// Component for handling image loading with fallback
+function ArticleImage({ src, alt, className }: { src?: string | null; alt: string; className: string }) {
+  const [imageError, setImageError] = useState(false);
+
+  if (!src || imageError) {
+    return (
+      <div className={`${className} bg-gray-100 flex items-center justify-center`}>
+        <ImageIcon className="w-8 h-8 text-gray-400" />
+      </div>
+    );
+  }
+
+  return (
+    <img 
+      src={src} 
+      alt={alt}
+      className={className}
+      onError={() => setImageError(true)}
+    />
+  );
 }
 
 export default function ArticlePage() {
@@ -174,7 +197,7 @@ export default function ArticlePage() {
 
           {/* Featured Image */}
           <div className="mb-8">
-            <img 
+            <ArticleImage 
               src={article.imageUrl} 
               alt={article.title}
               className="w-full h-64 lg:h-96 object-cover rounded-2xl shadow-lg"

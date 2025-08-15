@@ -237,27 +237,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Extract news from custom RSS feed URL
-  app.post("/api/extract-rss-news", isAuthenticated, async (req, res) => {
+  // Extract news from custom RSS feed
+  app.post("/api/extract-custom-rss", isAuthenticated, async (req, res) => {
     try {
+      console.log('Request body:', req.body);
       const { rssUrl } = req.body;
       
-      if (!rssUrl) {
-        return res.status(400).json({ message: "URL de RSS requerida" });
+      if (!rssUrl || rssUrl.trim() === '') {
+        console.log('URL del RSS faltante o vacía');
+        return res.status(400).json({ message: "URL del RSS es requerida" });
       }
 
-      console.log(`Procesando RSS personalizado desde: ${rssUrl}`);
+      console.log(`Iniciando extracción de RSS personalizado desde: ${rssUrl}`);
       
       // Ensure system users exist first
       await storage.ensureSystemUsers();
+      console.log("Usuarios del sistema verificados/creados");
       
       const extractedArticles = await newsExtractor.extractFromCustomRss(rssUrl);
       
       if (extractedArticles.length === 0) {
-        return res.status(404).json({ message: "No se encontraron noticias en el RSS feed proporcionado" });
+        return res.status(404).json({ message: "No se encontraron noticias en el RSS proporcionado" });
       }
 
-      // Save extracted articles to storage as drafts
+      // Save extracted articles to storage
       const savedArticles = [];
       for (const articleData of extractedArticles) {
         try {
@@ -269,13 +272,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       res.json({ 
-        message: `Se procesaron ${savedArticles.length} noticias del RSS feed como borradores`,
+        message: `Se extrajeron y guardaron ${savedArticles.length} noticias del RSS personalizado`,
         articles: savedArticles 
       });
     } catch (error) {
-      console.error("Error procesando RSS personalizado:", error);
+      console.error("Error en extracción de RSS personalizado:", error);
       res.status(500).json({ 
-        message: "Error al procesar el RSS feed", 
+        message: "Error al extraer noticias del RSS personalizado", 
         error: error instanceof Error ? error.message : String(error) 
       });
     }
