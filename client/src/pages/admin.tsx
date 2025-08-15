@@ -4,7 +4,8 @@ import { Article } from "@shared/schema";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
-import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw, Trash2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw, Trash2, Link } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -25,6 +26,7 @@ export default function Admin() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [rssUrl, setRssUrl] = useState("");
 
   const { data: articles, isLoading } = useQuery<Article[]>({
     queryKey: ["/api/admin/articles"],
@@ -74,8 +76,34 @@ export default function Admin() {
     onError: (error) => {
       console.error('Error actualizando noticias:', error);
       toast({
-        title: "Error al actualizar noticias",
-        description: "No se pudieron extraer las noticias más recientes. Inténtalo de nuevo.",
+        title: "Error",
+        description: "No se pudieron actualizar las noticias",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateRssNewsMutation = useMutation({
+    mutationFn: async (rssUrl: string) => {
+      const response = await apiRequest('POST', '/api/extract-rss-news', {
+        rssUrl: rssUrl
+      });
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
+      setRssUrl(""); // Limpiar el campo después del éxito
+      toast({
+        title: "¡RSS procesado exitosamente!",
+        description: data.message || "Se han extraído las noticias del RSS feed como borradores",
+      });
+    },
+    onError: (error) => {
+      console.error('Error procesando RSS:', error);
+      toast({
+        title: "Error",
+        description: "No se pudo procesar el RSS feed. Verifica que la URL sea válida.",
         variant: "destructive",
       });
     },
@@ -111,6 +139,19 @@ export default function Admin() {
     if (window.confirm('¿Estás seguro de que quieres eliminar este artículo? Esta acción no se puede deshacer.')) {
       deleteArticleMutation.mutate(articleId);
     }
+  };
+
+  const handleRssSubmit = () => {
+    if (!rssUrl.trim()) {
+      toast({
+        title: "Error",
+        description: "Por favor ingresa una URL de RSS válida",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    updateRssNewsMutation.mutate(rssUrl.trim());
   };
 
   if (authLoading) {
@@ -165,6 +206,71 @@ export default function Admin() {
           </p>
         </div>
 
+        {/* RSS Feed Input Section */}
+        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
+          <div className="flex flex-col lg:flex-row gap-4">
+            <div className="flex-1">
+              <h3 className="text-lg font-semibold text-magazine-gray-900 mb-2 flex items-center gap-2">
+                <Link className="w-5 h-5 text-primary" />
+                Procesar RSS Feed Personalizado
+              </h3>
+              <p className="text-sm text-magazine-neutral mb-4">
+                Ingresa la URL de un RSS feed XML para extraer noticias como borradores
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Input
+                  type="url"
+                  placeholder="https://ejemplo.com/feed.xml"
+                  value={rssUrl}
+                  onChange={(e) => setRssUrl(e.target.value)}
+                  className="flex-1"
+                  data-testid="input-rss-url"
+                />
+                <Button
+                  onClick={handleRssSubmit}
+                  disabled={updateRssNewsMutation.isPending}
+                  className="magazine-gradient text-white px-6"
+                  data-testid="button-process-rss"
+                >
+                  {updateRssNewsMutation.isPending ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                      Procesando...
+                    </>
+                  ) : (
+                    <>
+                      <RefreshCw className="w-4 h-4 mr-2" />
+                      Procesar RSS
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+            <div className="lg:border-l lg:pl-6">
+              <h4 className="text-sm font-medium text-magazine-gray-900 mb-2">RSS por Defecto</h4>
+              <Button
+                onClick={() => updateNewsMutation.mutate()}
+                disabled={updateNewsMutation.isPending}
+                variant="outline"
+                className="w-full lg:w-auto"
+                data-testid="button-update-news"
+              >
+                {updateNewsMutation.isPending ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                    Actualizando...
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Actualizar Noticias
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </div>
+
         {isLoading ? (
           <div className="space-y-6">
             {[...Array(5)].map((_, i) => (
@@ -204,28 +310,6 @@ export default function Admin() {
                   </div>
                   <div className="text-sm text-orange-700">Pendientes</div>
                 </div>
-              </div>
-              
-              {/* Botón de actualizar noticias */}
-              <div className="flex items-center">
-                <Button
-                  onClick={() => updateNewsMutation.mutate()}
-                  disabled={updateNewsMutation.isPending}
-                  className="magazine-gradient text-white px-6 py-3 h-auto flex flex-col items-center gap-2 min-w-[140px]"
-                  data-testid="button-update-news"
-                >
-                  {updateNewsMutation.isPending ? (
-                    <>
-                      <Clock className="w-5 h-5 animate-spin" />
-                      <span className="text-xs">Actualizando...</span>
-                    </>
-                  ) : (
-                    <>
-                      <RefreshCw className="w-5 h-5" />
-                      <span className="text-xs font-medium">Actualizar Noticias</span>
-                    </>
-                  )}
-                </Button>
               </div>
             </div>
 

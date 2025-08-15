@@ -574,6 +574,167 @@ export class NewsExtractor {
       }
     ];
   }
+
+  // Extract news from custom RSS feed URL
+  async extractFromCustomRss(rssUrl: string): Promise<Partial<Article>[]> {
+    try {
+      console.log(`Extrayendo noticias del RSS personalizado: ${rssUrl}`);
+      
+      // Detect RSS format and fetch accordingly
+      const response = await fetch(rssUrl);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch RSS feed: ${response.status}`);
+      }
+
+      const contentType = response.headers.get('content-type') || '';
+      
+      if (contentType.includes('application/json')) {
+        // Handle JSON RSS feeds (like rss.app format)
+        const data: RSSResponse = await response.json();
+        return this.processJsonRssFeed(data, rssUrl);
+      } else {
+        // Handle XML RSS feeds
+        const xmlText = await response.text();
+        return this.processXmlRssFeed(xmlText, rssUrl);
+      }
+    } catch (error) {
+      console.error(`Error extracting from custom RSS feed ${rssUrl}:`, error);
+      throw error;
+    }
+  }
+
+  private async processJsonRssFeed(data: RSSResponse, sourceUrl: string): Promise<Partial<Article>[]> {
+    const processedArticles: Partial<Article>[] = [];
+    
+    for (const item of data.items || []) {
+      if (!item.title || !item.url) {
+        console.log('Saltando elemento sin título o URL');
+        continue;
+      }
+
+      try {
+        let imageUrl = item.image;
+        if (imageUrl) {
+          // Try to upload the image to object storage
+          try {
+            const fileName = `rss-custom-${Date.now()}-${nanoid(8)}.jpg`;
+            imageUrl = await this.objectStorageService.uploadImageFromUrl(imageUrl, fileName);
+          } catch (error) {
+            console.error(`Error uploading image for article ${item.title}:`, error);
+            imageUrl = item.image; // Keep original URL as fallback
+          }
+        }
+
+        const processedArticle: Partial<Article> = {
+          id: nanoid(),
+          title: item.title,
+          summary: item.description || this.generateSummary(item.title),
+          content: this.generateDetailedContent(item.title, item.description || ''),
+          category: this.categorizeNews(item.title, item.description || ''),
+          imageUrl: imageUrl,
+          sourceUrl: item.url,
+          mediaName: this.getSourceFromUrl(item.url),
+          authorId: this.getAuthorId(this.getSourceFromUrl(item.url)),
+          published: false, // Always create as draft
+          views: Math.floor(Math.random() * 500) + 50,
+          likes: Math.floor(Math.random() * 100) + 10,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        };
+
+        processedArticles.push(processedArticle);
+      } catch (error) {
+        console.error(`Error processing custom RSS article ${item.title}:`, error);
+      }
+    }
+
+    return processedArticles;
+  }
+
+  private async processXmlRssFeed(xmlText: string, sourceUrl: string): Promise<Partial<Article>[]> {
+    const processedArticles: Partial<Article>[] = [];
+    
+    try {
+      // Basic XML parsing for RSS feeds
+      const itemMatches = xmlText.match(/<item[^>]*>([\s\S]*?)<\/item>/gi);
+      
+      if (!itemMatches) {
+        console.log('No se encontraron elementos <item> en el RSS XML');
+        return processedArticles;
+      }
+
+      for (const itemXml of itemMatches) {
+        try {
+          const title = this.extractXmlTag(itemXml, 'title');
+          const link = this.extractXmlTag(itemXml, 'link');
+          const description = this.extractXmlTag(itemXml, 'description');
+          const pubDate = this.extractXmlTag(itemXml, 'pubDate');
+          const imageUrl = this.extractXmlTag(itemXml, 'enclosure url') || 
+                           this.extractXmlTag(itemXml, 'media:content url') ||
+                           this.extractImageFromDescription(description);
+
+          if (!title || !link) {
+            console.log('Saltando elemento XML sin título o enlace');
+            continue;
+          }
+
+          let processedImageUrl = imageUrl;
+          if (imageUrl) {
+            try {
+              const fileName = `rss-xml-${Date.now()}-${nanoid(8)}.jpg`;
+              processedImageUrl = await this.objectStorageService.uploadImageFromUrl(imageUrl, fileName);
+            } catch (error) {
+              console.error(`Error uploading image for XML article ${title}:`, error);
+              processedImageUrl = imageUrl; // Keep original URL as fallback
+            }
+          }
+
+          const processedArticle: Partial<Article> = {
+            id: nanoid(),
+            title: this.cleanHtmlTags(title),
+            summary: this.cleanHtmlTags(description) || this.generateSummary(title),
+            content: this.generateDetailedContent(title, description || ''),
+            category: this.categorizeNews(title, description || ''),
+            imageUrl: processedImageUrl,
+            sourceUrl: link,
+            mediaName: this.getSourceFromUrl(link),
+            authorId: this.getAuthorId(this.getSourceFromUrl(link)),
+            published: false, // Always create as draft
+            views: Math.floor(Math.random() * 500) + 50,
+            likes: Math.floor(Math.random() * 100) + 10,
+            createdAt: new Date(),
+            updatedAt: new Date()
+          };
+
+          processedArticles.push(processedArticle);
+        } catch (error) {
+          console.error(`Error processing XML RSS item:`, error);
+        }
+      }
+    } catch (error) {
+      console.error('Error parsing XML RSS feed:', error);
+    }
+
+    return processedArticles;
+  }
+
+  private extractXmlTag(xml: string, tagName: string): string {
+    const regex = new RegExp(`<${tagName}[^>]*>([\\s\\S]*?)<\\/${tagName.split(' ')[0]}>`, 'i');
+    const match = xml.match(regex);
+    return match ? match[1].trim() : '';
+  }
+
+  private extractImageFromDescription(description: string): string {
+    if (!description) return '';
+    
+    const imgMatch = description.match(/<img[^>]+src=["\']([^"\']+)["\'][^>]*>/i);
+    return imgMatch ? imgMatch[1] : '';
+  }
+
+  private cleanHtmlTags(text: string): string {
+    if (!text) return '';
+    return text.replace(/<[^>]*>/g, '').trim();
+  }
 }
 
 export const newsExtractor = new NewsExtractor();
