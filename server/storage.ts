@@ -23,6 +23,7 @@ export interface IStorage {
   updateArticle(id: string, article: Partial<InsertArticle>): Promise<Article>;
   deleteArticle(id: string): Promise<void>;
   deleteMultipleArticles(ids: string[]): Promise<void>;
+  publishMultipleArticles(ids: string[]): Promise<Article[]>;
   checkDuplicateByTitle(title: string): Promise<Article | undefined>;
   incrementViews(id: string): Promise<void>;
   incrementLikes(id: string): Promise<void>;
@@ -111,6 +112,15 @@ export class DatabaseStorage implements IStorage {
   async deleteMultipleArticles(ids: string[]): Promise<void> {
     if (ids.length === 0) return;
     await db.delete(articles).where(inArray(articles.id, ids));
+  }
+
+  async publishMultipleArticles(ids: string[]): Promise<Article[]> {
+    if (ids.length === 0) return [];
+    return await db
+      .update(articles)
+      .set({ published: true, updatedAt: new Date() })
+      .where(inArray(articles.id, ids))
+      .returning();
   }
 
   async checkDuplicateByTitle(title: string): Promise<Article | undefined> {

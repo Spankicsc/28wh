@@ -206,6 +206,30 @@ export default function Admin() {
     },
   });
 
+  const publishMultipleMutation = useMutation({
+    mutationFn: async (articleIds: string[]) => {
+      const response = await apiRequest('PATCH', '/api/admin/articles/bulk/publish', { articleIds });
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
+      setSelectedArticles([]);
+      setSelectAll(false);
+      toast({
+        title: "Artículos publicados",
+        description: data.message || "Los artículos seleccionados han sido publicados",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error al publicar",
+        description: "No se pudieron publicar los artículos seleccionados. Inténtalo de nuevo.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleTogglePublished = (articleId: string) => {
     togglePublishedMutation.mutate(articleId);
   };
@@ -285,6 +309,21 @@ export default function Admin() {
 
     if (window.confirm(`¿Estás seguro de que quieres eliminar ${selectedArticles.length} artículo(s)? Esta acción no se puede deshacer.`)) {
       deleteMultipleMutation.mutate(selectedArticles);
+    }
+  };
+
+  const handlePublishSelected = () => {
+    if (selectedArticles.length === 0) {
+      toast({
+        title: "Error",
+        description: "Por favor selecciona al menos un artículo para publicar",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (window.confirm(`¿Estás seguro de que quieres publicar ${selectedArticles.length} artículo(s)?`)) {
+      publishMultipleMutation.mutate(selectedArticles);
     }
   };
 
@@ -639,26 +678,49 @@ export default function Admin() {
                   </div>
                   
                   {selectedArticles.length > 0 && (
-                    <Button
-                      onClick={handleDeleteSelected}
-                      disabled={deleteMultipleMutation.isPending}
-                      variant="destructive"
-                      size="sm"
-                      className="flex items-center gap-2"
-                      data-testid="button-delete-selected"
-                    >
-                      {deleteMultipleMutation.isPending ? (
-                        <>
-                          <Clock className="w-4 h-4 animate-spin" />
-                          Eliminando...
-                        </>
-                      ) : (
-                        <>
-                          <Trash2 className="w-4 h-4" />
-                          Eliminar seleccionados ({selectedArticles.length})
-                        </>
-                      )}
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        onClick={handlePublishSelected}
+                        disabled={publishMultipleMutation.isPending}
+                        variant="default"
+                        size="sm"
+                        className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white"
+                        data-testid="button-publish-selected"
+                      >
+                        {publishMultipleMutation.isPending ? (
+                          <>
+                            <Clock className="w-4 h-4 animate-spin" />
+                            Publicando...
+                          </>
+                        ) : (
+                          <>
+                            <Check className="w-4 h-4" />
+                            Publicar seleccionados ({selectedArticles.length})
+                          </>
+                        )}
+                      </Button>
+                      
+                      <Button
+                        onClick={handleDeleteSelected}
+                        disabled={deleteMultipleMutation.isPending}
+                        variant="destructive"
+                        size="sm"
+                        className="flex items-center gap-2"
+                        data-testid="button-delete-selected"
+                      >
+                        {deleteMultipleMutation.isPending ? (
+                          <>
+                            <Clock className="w-4 h-4 animate-spin" />
+                            Eliminando...
+                          </>
+                        ) : (
+                          <>
+                            <Trash2 className="w-4 h-4" />
+                            Eliminar seleccionados ({selectedArticles.length})
+                          </>
+                        )}
+                      </Button>
+                    </div>
                   )}
                 </div>
               </div>

@@ -209,6 +209,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Publish multiple articles from admin panel
+  app.patch('/api/admin/articles/bulk/publish', isAuthenticated, async (req, res) => {
+    try {
+      const { articleIds } = req.body;
+      
+      if (!articleIds || !Array.isArray(articleIds) || articleIds.length === 0) {
+        return res.status(400).json({ message: "Se requiere una lista de IDs de artículos" });
+      }
+
+      console.log(`Publicando ${articleIds.length} artículos:`, articleIds);
+      
+      const publishedArticles = await storage.publishMultipleArticles(articleIds);
+      res.json({ 
+        message: `${publishedArticles.length} artículos publicados exitosamente`,
+        publishedCount: publishedArticles.length,
+        articles: publishedArticles
+      });
+    } catch (error) {
+      console.error("Error publishing multiple articles:", error);
+      res.status(500).json({ message: "Failed to publish articles" });
+    }
+  });
+
   // Clear all articles (temporary debug endpoint)
   app.delete('/api/articles/clear', async (req, res) => {
     try {
