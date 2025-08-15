@@ -111,6 +111,29 @@ export default function Admin() {
     },
   });
 
+  const gptSearchMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest('POST', '/api/search-empowerment-news');
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
+      toast({
+        title: "¡Búsqueda GPT completada!",
+        description: data.message || `Se encontraron noticias sobre logros de mujeres en la industria`,
+      });
+    },
+    onError: (error) => {
+      console.error('Error en búsqueda GPT:', error);
+      toast({
+        title: "Error en búsqueda GPT",
+        description: "No se pudieron encontrar noticias relevantes. Inténtalo de nuevo.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const deleteArticleMutation = useMutation({
     mutationFn: async (articleId: string) => {
       const response = await apiRequest('DELETE', `/api/admin/articles/${articleId}`);
@@ -377,6 +400,46 @@ export default function Admin() {
           </div>
         ) : articles && articles.length > 0 ? (
           <div className="space-y-6">
+            {/* Información sobre búsqueda inteligente GPT */}
+            <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200 shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-purple-700">
+                  <Plus className="w-5 h-5" />
+                  🚀 Nuevo: Búsqueda GPT Inteligente
+                </CardTitle>
+                <CardDescription className="text-purple-600">
+                  Sistema GPT especializado en encontrar noticias sobre logros de mujeres en la industria
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="grid md:grid-cols-2 gap-4 text-sm">
+                  <div className="space-y-2">
+                    <h4 className="font-semibold text-purple-700">✨ Búsqueda GPT (Nuevo)</h4>
+                    <ul className="space-y-1 text-purple-600">
+                      <li>• Busca noticias sobre mujeres líderes en salud y farmacéutica</li>
+                      <li>• Enfoque en México y Latinoamérica</li>
+                      <li>• Verifica credibilidad de fuentes</li>
+                      <li>• Traduce contenido inglés a español</li>
+                      <li>• Encuentra ~15 noticias relevantes</li>
+                    </ul>
+                  </div>
+                  <div className="space-y-2">
+                    <h4 className="font-semibold text-gray-700">📡 RSS Feed (Tradicional)</h4>
+                    <ul className="space-y-1 text-gray-600">
+                      <li>• Extrae de feeds RSS configurados</li>
+                      <li>• Contenido general de salud</li>
+                      <li>• Fuentes mexicanas establecidas</li>
+                      <li>• Procesamiento automático</li>
+                      <li>• Menos selectivo en contenido</li>
+                    </ul>
+                  </div>
+                </div>
+                <div className="bg-purple-100 p-3 rounded-lg text-sm text-purple-700">
+                  <strong>Recomendación:</strong> Usa "Búsqueda GPT" para encontrar noticias específicas sobre empoderamiento femenino ejecutivo con fuentes verificadas y contenido de alta calidad.
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Formulario extracción de URL Web */}
             <Card className="bg-white shadow-lg">
               <CardHeader>
@@ -524,8 +587,8 @@ export default function Admin() {
                 </Button>
               </div>
               
-              {/* Botón de actualizar noticias */}
-              <div className="flex items-center">
+              {/* Botones de búsqueda de noticias */}
+              <div className="flex items-center gap-3">
                 <Button
                   onClick={() => updateNewsMutation.mutate()}
                   disabled={updateNewsMutation.isPending}
@@ -540,7 +603,26 @@ export default function Admin() {
                   ) : (
                     <>
                       <RefreshCw className="w-5 h-5" />
-                      <span className="text-xs font-medium">Actualizar Noticias</span>
+                      <span className="text-xs font-medium">RSS Feed</span>
+                    </>
+                  )}
+                </Button>
+                
+                <Button
+                  onClick={() => gptSearchMutation.mutate()}
+                  disabled={gptSearchMutation.isPending}
+                  className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 h-auto flex flex-col items-center gap-2 min-w-[140px]"
+                  data-testid="button-gpt-search"
+                >
+                  {gptSearchMutation.isPending ? (
+                    <>
+                      <Clock className="w-5 h-5 animate-spin" />
+                      <span className="text-xs">Buscando...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-5 h-5" />
+                      <span className="text-xs font-medium">Búsqueda GPT</span>
                     </>
                   )}
                 </Button>

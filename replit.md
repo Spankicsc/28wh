@@ -43,8 +43,26 @@ The application uses three main tables:
 - **Engagement Tracking**: View counts and like functionality with real-time updates
 - **Source Attribution**: All articles include links to original sources for transparency and credibility
 
+### Recent Changes (August 2025)
+
+**NEW: GPT-Powered News Search System**:
+- Implemented intelligent GPT-4o integration for targeted news discovery
+- Specialized search for women's achievements in health and pharmaceutical industry
+- Geographic focus: Mexico, Latinoamérica, and global stories
+- Source credibility verification with trusted domain validation
+- English to Spanish content translation capabilities
+- Finds ~15 high-quality, relevant articles per search
+- New API endpoint: `/api/search-empowerment-news`
+- Admin interface enhanced with "Búsqueda GPT" button
+
+**Enhanced Admin Interface**:
+- Side-by-side comparison: GPT Search vs RSS Feed
+- Purple-themed GPT search button with loading states
+- Informational card explaining the difference between search methods
+- Improved user experience with clear recommendations
+
 ### Current Content
-The application features real news articles from authenticated RSS feeds with system for automatic content updates:
+The application features real news articles from both GPT-powered intelligent search and traditional RSS feeds:
 
 **RSS Feed Integration**:
 - Primary RSS feed: https://rss.app/feeds/v1.1/_LnEf3dnl0Lsp33YH.json

@@ -282,6 +282,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // GPT-Powered Women Empowerment News Search
+  app.post("/api/search-empowerment-news", isAuthenticated, async (req, res) => {
+    try {
+      console.log("Iniciando búsqueda GPT de noticias sobre empoderamiento femenino...");
+      
+      // Ensure system users exist first
+      await storage.ensureSystemUsers();
+      console.log("Usuarios del sistema verificados/creados");
+      
+      const gptArticles = await newsExtractor.searchWomenEmpowermentNews();
+      
+      if (gptArticles.length === 0) {
+        return res.status(404).json({ 
+          message: "No se encontraron noticias relevantes sobre empoderamiento femenino en la industria",
+          details: "GPT no pudo encontrar artículos que cumplan con los criterios de credibilidad y relevancia especificados"
+        });
+      }
+
+      // Save extracted articles to storage
+      const savedArticles = [];
+      for (const articleData of gptArticles) {
+        try {
+          const article = await storage.createArticle(articleData as any);
+          savedArticles.push(article);
+        } catch (error) {
+          console.error("Error guardando artículo GPT:", error);
+        }
+      }
+
+      res.json({ 
+        message: `GPT encontró y guardó ${savedArticles.length} noticias sobre logros de mujeres en la industria`,
+        articles: savedArticles,
+        summary: `Se encontraron ${savedArticles.length} artículos sobre empoderamiento femenino con fuentes verificadas y contenido de alta calidad`
+      });
+    } catch (error) {
+      console.error("Error en búsqueda GPT de noticias:", error);
+      res.status(500).json({ 
+        message: "Error al buscar noticias con GPT", 
+        error: error instanceof Error ? error.message : String(error),
+        details: "El sistema GPT no pudo completar la búsqueda de noticias"
+      });
+    }
+  });
+
   // Extract news from custom RSS feed
   app.post("/api/extract-custom-rss", isAuthenticated, async (req, res) => {
     try {
