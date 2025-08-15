@@ -54,6 +54,8 @@ export default function Admin() {
   const [customRssUrl, setCustomRssUrl] = useState("");
   const [webUrl, setWebUrl] = useState("");
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'published' | 'pending'>('all');
+  const [selectedArticles, setSelectedArticles] = useState<string[]>([]);
+  const [selectAll, setSelectAll] = useState(false);
 
   const { data: articles, isLoading } = useQuery<Article[]>({
     queryKey: ["/api/admin/articles"],
@@ -180,6 +182,30 @@ export default function Admin() {
     },
   });
 
+  const deleteMultipleMutation = useMutation({
+    mutationFn: async (articleIds: string[]) => {
+      const response = await apiRequest('DELETE', '/api/admin/articles/bulk', { articleIds });
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
+      setSelectedArticles([]);
+      setSelectAll(false);
+      toast({
+        title: "Artículos eliminados",
+        description: data.message || "Los artículos seleccionados han sido eliminados",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error al eliminar",
+        description: "No se pudieron eliminar los artículos seleccionados. Inténtalo de nuevo.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleTogglePublished = (articleId: string) => {
     togglePublishedMutation.mutate(articleId);
   };
@@ -227,6 +253,39 @@ export default function Admin() {
     }
     
     webUrlMutation.mutate(webUrl.trim());
+  };
+
+  const handleSelectArticle = (articleId: string, checked: boolean) => {
+    if (checked) {
+      setSelectedArticles(prev => [...prev, articleId]);
+    } else {
+      setSelectedArticles(prev => prev.filter(id => id !== articleId));
+      setSelectAll(false);
+    }
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    setSelectAll(checked);
+    if (checked) {
+      setSelectedArticles(filteredArticles.map(article => article.id));
+    } else {
+      setSelectedArticles([]);
+    }
+  };
+
+  const handleDeleteSelected = () => {
+    if (selectedArticles.length === 0) {
+      toast({
+        title: "Error",
+        description: "Por favor selecciona al menos un artículo para eliminar",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (window.confirm(`¿Estás seguro de que quieres eliminar ${selectedArticles.length} artículo(s)? Esta acción no se puede deshacer.`)) {
+      deleteMultipleMutation.mutate(selectedArticles);
+    }
   };
 
   // Filter articles based on selected filter
@@ -523,6 +582,55 @@ export default function Admin() {
               </div>
             )}
 
+            {/* Controles de selección múltiple */}
+            {filteredArticles.length > 0 && (
+              <div className="bg-white rounded-lg shadow-sm border p-4 mb-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      id="select-all"
+                      checked={selectAll}
+                      onChange={(e) => handleSelectAll(e.target.checked)}
+                      className="w-4 h-4 text-primary focus:ring-primary border-gray-300 rounded"
+                      data-testid="checkbox-select-all"
+                    />
+                    <label htmlFor="select-all" className="text-sm font-medium text-gray-700">
+                      Seleccionar todos ({filteredArticles.length})
+                    </label>
+                    {selectedArticles.length > 0 && (
+                      <span className="text-sm text-gray-500">
+                        {selectedArticles.length} seleccionado(s)
+                      </span>
+                    )}
+                  </div>
+                  
+                  {selectedArticles.length > 0 && (
+                    <Button
+                      onClick={handleDeleteSelected}
+                      disabled={deleteMultipleMutation.isPending}
+                      variant="destructive"
+                      size="sm"
+                      className="flex items-center gap-2"
+                      data-testid="button-delete-selected"
+                    >
+                      {deleteMultipleMutation.isPending ? (
+                        <>
+                          <Clock className="w-4 h-4 animate-spin" />
+                          Eliminando...
+                        </>
+                      ) : (
+                        <>
+                          <Trash2 className="w-4 h-4" />
+                          Eliminar seleccionados ({selectedArticles.length})
+                        </>
+                      )}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+
             {filteredArticles.map((article) => (
               <div 
                 key={article.id} 
@@ -530,9 +638,20 @@ export default function Admin() {
                   article.published 
                     ? 'border-green-500 bg-green-50/30' 
                     : 'border-orange-500 bg-orange-50/30'
-                }`}
+                } ${selectedArticles.includes(article.id) ? 'ring-2 ring-primary ring-opacity-50' : ''}`}
               >
                 <div className="flex items-start gap-6">
+                  {/* Checkbox de selección */}
+                  <div className="flex-shrink-0 pt-2">
+                    <input
+                      type="checkbox"
+                      checked={selectedArticles.includes(article.id)}
+                      onChange={(e) => handleSelectArticle(article.id, e.target.checked)}
+                      className="w-4 h-4 text-primary focus:ring-primary border-gray-300 rounded"
+                      data-testid={`checkbox-article-${article.id}`}
+                    />
+                  </div>
+                  
                   {/* Imagen del artículo */}
                   <div className="flex-shrink-0">
                     <ArticleImage 

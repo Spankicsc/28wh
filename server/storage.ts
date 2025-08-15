@@ -7,7 +7,7 @@ import {
   type InsertArticle,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, sql, inArray, like } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -22,6 +22,8 @@ export interface IStorage {
   createArticle(article: InsertArticle): Promise<Article>;
   updateArticle(id: string, article: Partial<InsertArticle>): Promise<Article>;
   deleteArticle(id: string): Promise<void>;
+  deleteMultipleArticles(ids: string[]): Promise<void>;
+  checkDuplicateByTitle(title: string): Promise<Article | undefined>;
   incrementViews(id: string): Promise<void>;
   incrementLikes(id: string): Promise<void>;
   getArticlesByCategory(category: string): Promise<Article[]>;
@@ -79,6 +81,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createArticle(articleData: InsertArticle): Promise<Article> {
+    // Check for duplicates by title
+    const existingArticle = await this.checkDuplicateByTitle(articleData.title);
+    if (existingArticle) {
+      console.log(`Artículo duplicado encontrado: ${articleData.title}`);
+      return existingArticle;
+    }
+    
     const [article] = await db
       .insert(articles)
       .values(articleData)
@@ -97,6 +106,20 @@ export class DatabaseStorage implements IStorage {
 
   async deleteArticle(id: string): Promise<void> {
     await db.delete(articles).where(eq(articles.id, id));
+  }
+
+  async deleteMultipleArticles(ids: string[]): Promise<void> {
+    if (ids.length === 0) return;
+    await db.delete(articles).where(inArray(articles.id, ids));
+  }
+
+  async checkDuplicateByTitle(title: string): Promise<Article | undefined> {
+    const [article] = await db
+      .select()
+      .from(articles)
+      .where(eq(articles.title, title))
+      .limit(1);
+    return article;
   }
 
   async incrementViews(id: string): Promise<void> {

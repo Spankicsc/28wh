@@ -187,6 +187,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete multiple articles from admin panel
+  app.delete('/api/admin/articles/bulk', isAuthenticated, async (req, res) => {
+    try {
+      const { articleIds } = req.body;
+      
+      if (!articleIds || !Array.isArray(articleIds) || articleIds.length === 0) {
+        return res.status(400).json({ message: "Se requiere una lista de IDs de artículos" });
+      }
+
+      console.log(`Eliminando ${articleIds.length} artículos:`, articleIds);
+      
+      await storage.deleteMultipleArticles(articleIds);
+      res.json({ 
+        message: `${articleIds.length} artículos eliminados exitosamente`,
+        deletedCount: articleIds.length 
+      });
+    } catch (error) {
+      console.error("Error deleting multiple articles:", error);
+      res.status(500).json({ message: "Failed to delete articles" });
+    }
+  });
+
   // Clear all articles (temporary debug endpoint)
   app.delete('/api/articles/clear', async (req, res) => {
     try {
