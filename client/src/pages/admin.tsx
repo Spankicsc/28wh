@@ -53,7 +53,7 @@ export default function Admin() {
   const queryClient = useQueryClient();
   const [customRssUrl, setCustomRssUrl] = useState("");
   const [webUrl, setWebUrl] = useState("");
-  const [selectedFilter, setSelectedFilter] = useState<'all' | 'published' | 'pending'>('all');
+  const [selectedFilter, setSelectedFilter] = useState<'all' | 'published' | 'pending' | 'nuevos'>('all');
   const [selectedArticles, setSelectedArticles] = useState<string[]>([]);
   const [selectAll, setSelectAll] = useState(false);
 
@@ -295,6 +295,12 @@ export default function Admin() {
         return article.published;
       case 'pending':
         return !article.published;
+      case 'nuevos':
+        // Artículos creados en las últimas 24 horas
+        const now = new Date();
+        const articleDate = new Date(article.createdAt!);
+        const hoursDiff = (now.getTime() - articleDate.getTime()) / (1000 * 60 * 60);
+        return hoursDiff <= 24;
       default:
         return true;
     }
@@ -472,7 +478,7 @@ export default function Admin() {
 
             <div className="flex flex-col lg:flex-row gap-4 mb-6">
               {/* Filtros de estadísticas (botones) */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 flex-1">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 flex-1">
                 <Button
                   onClick={() => setSelectedFilter('all')}
                   variant={selectedFilter === 'all' ? 'default' : 'outline'}
@@ -538,6 +544,33 @@ export default function Admin() {
                     Pendientes
                   </div>
                 </Button>
+                
+                <Button
+                  onClick={() => setSelectedFilter('nuevos')}
+                  variant={selectedFilter === 'nuevos' ? 'default' : 'outline'}
+                  className={`p-4 h-auto text-center flex flex-col rounded-xl shadow-sm transition-all ${
+                    selectedFilter === 'nuevos' 
+                      ? 'bg-blue-600 text-white hover:bg-blue-700' 
+                      : 'bg-blue-50 hover:bg-blue-100'
+                  }`}
+                  data-testid="filter-nuevos"
+                >
+                  <div className={`text-2xl font-bold ${
+                    selectedFilter === 'nuevos' ? 'text-white' : 'text-blue-600'
+                  }`}>
+                    {articles.filter(a => {
+                      const now = new Date();
+                      const articleDate = new Date(a.createdAt!);
+                      const hoursDiff = (now.getTime() - articleDate.getTime()) / (1000 * 60 * 60);
+                      return hoursDiff <= 24;
+                    }).length}
+                  </div>
+                  <div className={`text-sm ${
+                    selectedFilter === 'nuevos' ? 'text-blue-100' : 'text-blue-700'
+                  }`}>
+                    Nuevos (24h)
+                  </div>
+                </Button>
               </div>
               
               {/* Botón de actualizar noticias */}
@@ -568,7 +601,7 @@ export default function Admin() {
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-blue-700">
-                    Mostrando {filteredArticles.length} artículos {selectedFilter === 'published' ? 'publicados' : 'pendientes'}
+                    Mostrando {filteredArticles.length} artículos {selectedFilter === 'published' ? 'publicados' : selectedFilter === 'pending' ? 'pendientes' : 'nuevos (últimas 24 horas)'}
                   </span>
                   <Button
                     onClick={() => setSelectedFilter('all')}
