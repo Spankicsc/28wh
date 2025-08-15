@@ -51,7 +51,6 @@ export default function Admin() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [customRssUrl, setCustomRssUrl] = useState("");
   const [webUrl, setWebUrl] = useState("");
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'published' | 'pending' | 'nuevos'>('all');
   const [selectedArticles, setSelectedArticles] = useState<string[]>([]);
@@ -129,30 +128,6 @@ export default function Admin() {
       toast({
         title: "Error al eliminar",
         description: "No se pudo eliminar el artículo. Inténtalo de nuevo.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const customRssMutation = useMutation({
-    mutationFn: async (rssUrl: string) => {
-      const response = await apiRequest('POST', '/api/extract-custom-rss', { rssUrl });
-      return response.json();
-    },
-    onSuccess: (data: any) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
-      setCustomRssUrl("");
-      toast({
-        title: "¡RSS personalizado procesado!",
-        description: data.message || "Se han extraído las noticias del RSS personalizado",
-      });
-    },
-    onError: (error) => {
-      console.error('Error procesando RSS personalizado:', error);
-      toast({
-        title: "Error",
-        description: "No se pudo procesar el RSS personalizado. Verifica la URL y el formato.",
         variant: "destructive",
       });
     },
@@ -238,19 +213,6 @@ export default function Admin() {
     if (window.confirm('¿Estás seguro de que quieres eliminar este artículo? Esta acción no se puede deshacer.')) {
       deleteArticleMutation.mutate(articleId);
     }
-  };
-
-  const handleCustomRssSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!customRssUrl.trim()) {
-      toast({
-        title: "Error",
-        description: "Por favor ingresa una URL de RSS válida",
-        variant: "destructive",
-      });
-      return;
-    }
-    customRssMutation.mutate(customRssUrl.trim());
   };
 
   const handleWebUrlSubmit = (e: React.FormEvent) => {
@@ -458,56 +420,6 @@ export default function Admin() {
                       <>
                         <Plus className="w-4 h-4 mr-2" />
                         Extraer Artículo
-                      </>
-                    )}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-
-            {/* Formulario RSS Personalizado */}
-            <Card className="bg-white shadow-lg">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-primary" />
-                  RSS Personalizado
-                </CardTitle>
-                <CardDescription>
-                  Ingresa una URL de RSS en formato JSON para extraer noticias personalizadas como borradores
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleCustomRssSubmit} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="custom-rss">URL del RSS (formato JSON)</Label>
-                    <Input
-                      id="custom-rss"
-                      type="url"
-                      placeholder="https://ejemplo.com/rss.json"
-                      value={customRssUrl}
-                      onChange={(e) => setCustomRssUrl(e.target.value)}
-                      className="w-full"
-                      data-testid="input-custom-rss"
-                    />
-                    <p className="text-sm text-muted-foreground">
-                      Ejemplo: https://rss.app/feeds/v1.1/_LnEf3dnl0Lsp33YH.json
-                    </p>
-                  </div>
-                  <Button
-                    type="submit"
-                    disabled={customRssMutation.isPending || !customRssUrl.trim()}
-                    className="magazine-gradient text-white"
-                    data-testid="button-extract-custom-rss"
-                  >
-                    {customRssMutation.isPending ? (
-                      <>
-                        <Clock className="w-4 h-4 mr-2 animate-spin" />
-                        Procesando RSS...
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="w-4 h-4 mr-2" />
-                        Extraer Noticias
                       </>
                     )}
                   </Button>
