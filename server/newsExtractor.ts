@@ -725,39 +725,86 @@ export class NewsExtractor {
       
       const html = await response.text();
       
-      // Remove script tags, style tags, and clean up HTML
-      const cleanedHtml = html
+      // Advanced HTML cleaning to extract main content
+      let cleanedHtml = html;
+      
+      // Remove script, style, nav, footer, sidebar elements
+      cleanedHtml = cleanedHtml
         .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
         .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
+        .replace(/<nav[^>]*>[\s\S]*?<\/nav>/gi, '')
+        .replace(/<footer[^>]*>[\s\S]*?<\/footer>/gi, '')
+        .replace(/<aside[^>]*>[\s\S]*?<\/aside>/gi, '')
+        .replace(/<header[^>]*>[\s\S]*?<\/header>/gi, '')
+        .replace(/<!--[\s\S]*?-->/g, '');
+
+      // Extract potential article content areas
+      const articlePatterns = [
+        /<article[^>]*>([\s\S]*?)<\/article>/i,
+        /<div[^>]*class="[^"]*article[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
+        /<div[^>]*class="[^"]*content[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
+        /<main[^>]*>([\s\S]*?)<\/main>/i,
+        /<div[^>]*class="[^"]*story[^"]*"[^>]*>([\s\S]*?)<\/div>/i
+      ];
+
+      let mainContent = '';
+      for (const pattern of articlePatterns) {
+        const match = cleanedHtml.match(pattern);
+        if (match && match[1].length > mainContent.length) {
+          mainContent = match[1];
+        }
+      }
+
+      // If no specific content area found, use body content
+      if (!mainContent) {
+        const bodyMatch = cleanedHtml.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+        mainContent = bodyMatch ? bodyMatch[1] : cleanedHtml;
+      }
+
+      // Clean and prepare content for OpenAI
+      const finalContent = mainContent
         .replace(/<[^>]+>/g, ' ')
         .replace(/\s+/g, ' ')
+        .replace(/Advertisement|Publicidad|Anuncio/gi, '')
+        .replace(/Compartir|Share|Tweet|Facebook/gi, '')
         .trim()
-        .substring(0, 8000); // Limit content for OpenAI
-      
+        .substring(0, 10000); // Increased limit for better content extraction
+
       // Use OpenAI to extract article information
       const completion = await this.openai.chat.completions.create({
         model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
         messages: [
           {
             role: "system",
-            content: `Eres un extractor de noticias especializado en contenido en español para México. Tu tarea es extraer información de contenido web y convertirlo en un artículo estructurado. Responde únicamente en formato JSON válido con esta estructura exacta:
+            content: `Eres un experto extractor de noticias. Tu objetivo es encontrar y extraer el CONTENIDO ESPECÍFICO del artículo, NO información genérica sobre el sitio web. 
+
+IMPORTANTE:
+- Identifica el título REAL del artículo de noticias
+- Extrae el contenido ESPECÍFICO del artículo, no información sobre la plataforma
+- Ignora metadatos, navegación, publicidad
+- Enfócate en el tema principal del artículo
+
+Responde únicamente en formato JSON:
 {
-  "title": "Título del artículo (máximo 100 caracteres)",
-  "summary": "Resumen del artículo (100-200 palabras)",
-  "content": "Contenido completo del artículo (300-800 palabras)",
+  "title": "Título REAL del artículo específico",
+  "summary": "Resumen del contenido ESPECÍFICO del artículo (150-250 palabras)",
+  "content": "Contenido completo del artículo ESPECÍFICO (400-800 palabras)",
   "category": "Una de: Salud, Liderazgo, Ciencia, Educación, Carrera, Empoderamiento, Industria, Política, Tecnología",
-  "mainTopic": "Tema principal del artículo"
+  "mainTopic": "Tema principal ESPECÍFICO del artículo"
 }`
           },
           {
             role: "user",
-            content: `Extrae y estructura la información de este contenido web. Enfócate en crear un artículo informativo y relevante para audiencia mexicana:
+            content: `De este contenido web, extrae ÚNICAMENTE la información del artículo específico. NO extraigas información genérica sobre el sitio web o plataforma. Busca el artículo de noticias real:
 
-${cleanedHtml}`
+URL de referencia: ${url}
+
+Contenido:
+${finalContent}`
           }
         ],
         response_format: { type: "json_object" },
-        max_tokens: 1500
+        max_tokens: 2000
       });
       
       const extractedData = JSON.parse(completion.choices[0].message.content || '{}');
