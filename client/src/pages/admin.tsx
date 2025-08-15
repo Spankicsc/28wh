@@ -52,6 +52,7 @@ export default function Admin() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [customRssUrl, setCustomRssUrl] = useState("");
+  const [webUrl, setWebUrl] = useState("");
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'published' | 'pending'>('all');
 
   const { data: articles, isLoading } = useQuery<Article[]>({
@@ -155,6 +156,30 @@ export default function Admin() {
     },
   });
 
+  const webUrlMutation = useMutation({
+    mutationFn: async (url: string) => {
+      const response = await apiRequest('POST', '/api/extract-from-url', { url });
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
+      setWebUrl("");
+      toast({
+        title: "¡Contenido extraído exitosamente!",
+        description: data.message || "Se ha extraído el contenido de la URL y guardado como borrador",
+      });
+    },
+    onError: (error) => {
+      console.error('Error extrayendo contenido de URL:', error);
+      toast({
+        title: "Error",
+        description: "No se pudo extraer contenido de la URL. Verifica que sea una página web válida.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleTogglePublished = (articleId: string) => {
     togglePublishedMutation.mutate(articleId);
   };
@@ -176,6 +201,32 @@ export default function Admin() {
       return;
     }
     customRssMutation.mutate(customRssUrl.trim());
+  };
+
+  const handleWebUrlSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!webUrl.trim()) {
+      toast({
+        title: "Error",
+        description: "Por favor ingresa una URL válida",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Basic URL validation
+    try {
+      new URL(webUrl.trim());
+    } catch {
+      toast({
+        title: "Error",
+        description: "Por favor ingresa una URL válida (debe empezar con http:// o https://)",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    webUrlMutation.mutate(webUrl.trim());
   };
 
   // Filter articles based on selected filter
@@ -260,6 +311,56 @@ export default function Admin() {
           </div>
         ) : articles && articles.length > 0 ? (
           <div className="space-y-6">
+            {/* Formulario extracción de URL Web */}
+            <Card className="bg-white shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Plus className="w-5 h-5 text-primary" />
+                  Extraer Contenido de URL
+                </CardTitle>
+                <CardDescription>
+                  Ingresa la URL de cualquier página web para extraer automáticamente su contenido y convertirlo en un artículo borrador
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleWebUrlSubmit} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="web-url">URL de la página web</Label>
+                    <Input
+                      id="web-url"
+                      type="url"
+                      placeholder="https://ejemplo.com/articulo"
+                      value={webUrl}
+                      onChange={(e) => setWebUrl(e.target.value)}
+                      className="w-full"
+                      data-testid="input-web-url"
+                    />
+                    <p className="text-sm text-muted-foreground">
+                      Ejemplo: https://www.eluniversal.com.mx/noticias/articulo-de-ejemplo
+                    </p>
+                  </div>
+                  <Button
+                    type="submit"
+                    disabled={webUrlMutation.isPending || !webUrl.trim()}
+                    className="magazine-gradient text-white"
+                    data-testid="button-extract-web-url"
+                  >
+                    {webUrlMutation.isPending ? (
+                      <>
+                        <Clock className="w-4 h-4 mr-2 animate-spin" />
+                        Extrayendo contenido...
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Extraer Artículo
+                      </>
+                    )}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+
             {/* Formulario RSS Personalizado */}
             <Card className="bg-white shadow-lg">
               <CardHeader>

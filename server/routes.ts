@@ -284,6 +284,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Extract content from web URL using OpenAI
+  app.post("/api/extract-from-url", isAuthenticated, async (req, res) => {
+    try {
+      console.log('Request body:', req.body);
+      const { url } = req.body;
+      
+      if (!url || url.trim() === '') {
+        console.log('URL faltante o vacía');
+        return res.status(400).json({ message: "URL es requerida" });
+      }
+
+      // Validate URL format
+      try {
+        new URL(url);
+      } catch {
+        return res.status(400).json({ message: "URL no válida" });
+      }
+
+      console.log(`Iniciando extracción de contenido desde URL: ${url}`);
+      
+      // Ensure system users exist first
+      await storage.ensureSystemUsers();
+      console.log("Usuarios del sistema verificados/creados");
+      
+      const extractedArticle = await newsExtractor.extractFromWebUrl(url);
+      
+      if (!extractedArticle) {
+        return res.status(404).json({ message: "No se pudo extraer contenido de la URL proporcionada" });
+      }
+
+      // Save extracted article to storage
+      try {
+        const article = await storage.createArticle(extractedArticle as any);
+        res.json({ 
+          message: "Contenido extraído y guardado como borrador exitosamente",
+          article: article 
+        });
+      } catch (error) {
+        console.error("Error guardando artículo extraído de URL:", error);
+        res.status(500).json({ message: "Error guardando el artículo extraído" });
+      }
+
+    } catch (error) {
+      console.error("Error en extracción de URL:", error);
+      res.status(500).json({ 
+        message: "Error al extraer contenido de la URL", 
+        error: error instanceof Error ? error.message : String(error) 
+      });
+    }
+  });
+
   // Test image extraction from real news sources
   app.post("/api/test-image-extraction", async (req, res) => {
     try {

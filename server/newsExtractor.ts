@@ -1,6 +1,7 @@
 import { Article } from "@shared/schema";
 import { nanoid } from "nanoid";
 import { ObjectStorageService } from "./objectStorage";
+import OpenAI from "openai";
 
 interface RSSFeedItem {
   title: string;
@@ -25,6 +26,7 @@ interface RSSResponse {
 export class NewsExtractor {
   private readonly rssUrl = "https://rss.app/feeds/v1.1/_LnEf3dnl0Lsp33YH.json";
   private objectStorageService = new ObjectStorageService();
+  private openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   
   // Extract source name from URL domain
   private getSourceFromUrl(url: string): string {
@@ -679,6 +681,94 @@ export class NewsExtractor {
     } catch (error) {
       console.error('Error al extraer noticias del RSS personalizado:', error);
       return [];
+    }
+  }
+
+  // Extract content from web URL using OpenAI
+  async extractFromWebUrl(url: string): Promise<Partial<Article> | null> {
+    try {
+      console.log(`Extrayendo contenido de URL: ${url}`);
+      
+      // Fetch the HTML content
+      const response = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Error fetching URL: ${response.status}`);
+      }
+      
+      const html = await response.text();
+      
+      // Remove script tags, style tags, and clean up HTML
+      const cleanedHtml = html
+        .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
+        .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .substring(0, 8000); // Limit content for OpenAI
+      
+      // Use OpenAI to extract article information
+      const completion = await this.openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: `Eres un extractor de noticias especializado en contenido en español para México. Tu tarea es extraer información de contenido web y convertirlo en un artículo estructurado. Responde únicamente en formato JSON válido con esta estructura exacta:
+{
+  "title": "Título del artículo (máximo 100 caracteres)",
+  "summary": "Resumen del artículo (100-200 palabras)",
+  "content": "Contenido completo del artículo (300-800 palabras)",
+  "category": "Una de: Salud, Liderazgo, Ciencia, Educación, Carrera, Empoderamiento, Industria, Política, Tecnología",
+  "mainTopic": "Tema principal del artículo"
+}`
+          },
+          {
+            role: "user",
+            content: `Extrae y estructura la información de este contenido web. Enfócate en crear un artículo informativo y relevante para audiencia mexicana:
+
+${cleanedHtml}`
+          }
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 1500
+      });
+      
+      const extractedData = JSON.parse(completion.choices[0].message.content || '{}');
+      
+      // Extract image from the original URL
+      const imageUrl = await this.extractImageFromNewsUrl(url) || this.getCategoryImage(extractedData.category || 'Empoderamiento');
+      
+      // Get source name from URL
+      const sourceName = this.getSourceFromUrl(url);
+      
+      // Create article object
+      const article: Partial<Article> = {
+        id: nanoid(),
+        title: extractedData.title || 'Artículo sin título',
+        summary: extractedData.summary || 'Resumen no disponible',
+        content: extractedData.content || extractedData.summary || 'Contenido no disponible',
+        category: extractedData.category || 'Empoderamiento',
+        imageUrl: imageUrl,
+        sourceUrl: url,
+        mediaName: sourceName,
+        authorId: this.getAuthorId(sourceName),
+        published: false, // Always create as draft
+        views: 0,
+        likes: 0,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+      
+      console.log(`Artículo extraído exitosamente: ${article.title}`);
+      return article;
+      
+    } catch (error) {
+      console.error('Error extrayendo contenido de URL:', error);
+      return null;
     }
   }
 }
