@@ -30,6 +30,7 @@ export default function Admin() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [customRssUrl, setCustomRssUrl] = useState("");
+  const [selectedFilter, setSelectedFilter] = useState<'all' | 'published' | 'pending'>('all');
 
   const { data: articles, isLoading } = useQuery<Article[]>({
     queryKey: ["/api/admin/articles"],
@@ -155,6 +156,18 @@ export default function Admin() {
     customRssMutation.mutate(customRssUrl.trim());
   };
 
+  // Filter articles based on selected filter
+  const filteredArticles = articles?.filter(article => {
+    switch (selectedFilter) {
+      case 'published':
+        return article.published;
+      case 'pending':
+        return !article.published;
+      default:
+        return true;
+    }
+  }) || [];
+
   if (authLoading) {
     return (
       <div className="min-h-screen bg-magazine-gray-50 flex items-center justify-center">
@@ -276,26 +289,73 @@ export default function Admin() {
             </Card>
 
             <div className="flex flex-col lg:flex-row gap-4 mb-6">
-              {/* Estadísticas */}
+              {/* Filtros de estadísticas (botones) */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 flex-1">
-                <div className="bg-white rounded-xl shadow-sm p-4 text-center">
-                  <div className="text-2xl font-bold text-magazine-gray-900">
+                <Button
+                  onClick={() => setSelectedFilter('all')}
+                  variant={selectedFilter === 'all' ? 'default' : 'outline'}
+                  className={`p-4 h-auto text-center flex flex-col rounded-xl shadow-sm transition-all ${
+                    selectedFilter === 'all' 
+                      ? 'bg-magazine-gray-900 text-white hover:bg-magazine-gray-800' 
+                      : 'bg-white hover:bg-gray-50'
+                  }`}
+                  data-testid="filter-all"
+                >
+                  <div className={`text-2xl font-bold ${
+                    selectedFilter === 'all' ? 'text-white' : 'text-magazine-gray-900'
+                  }`}>
                     {articles.length}
                   </div>
-                  <div className="text-sm text-magazine-neutral">Total Artículos</div>
-                </div>
-                <div className="bg-green-50 rounded-xl shadow-sm p-4 text-center">
-                  <div className="text-2xl font-bold text-green-600">
+                  <div className={`text-sm ${
+                    selectedFilter === 'all' ? 'text-gray-200' : 'text-magazine-neutral'
+                  }`}>
+                    Total Artículos
+                  </div>
+                </Button>
+                
+                <Button
+                  onClick={() => setSelectedFilter('published')}
+                  variant={selectedFilter === 'published' ? 'default' : 'outline'}
+                  className={`p-4 h-auto text-center flex flex-col rounded-xl shadow-sm transition-all ${
+                    selectedFilter === 'published' 
+                      ? 'bg-green-600 text-white hover:bg-green-700' 
+                      : 'bg-green-50 hover:bg-green-100'
+                  }`}
+                  data-testid="filter-published"
+                >
+                  <div className={`text-2xl font-bold ${
+                    selectedFilter === 'published' ? 'text-white' : 'text-green-600'
+                  }`}>
                     {articles.filter(a => a.published).length}
                   </div>
-                  <div className="text-sm text-green-700">Publicados</div>
-                </div>
-                <div className="bg-orange-50 rounded-xl shadow-sm p-4 text-center">
-                  <div className="text-2xl font-bold text-orange-600">
+                  <div className={`text-sm ${
+                    selectedFilter === 'published' ? 'text-green-100' : 'text-green-700'
+                  }`}>
+                    Publicados
+                  </div>
+                </Button>
+                
+                <Button
+                  onClick={() => setSelectedFilter('pending')}
+                  variant={selectedFilter === 'pending' ? 'default' : 'outline'}
+                  className={`p-4 h-auto text-center flex flex-col rounded-xl shadow-sm transition-all ${
+                    selectedFilter === 'pending' 
+                      ? 'bg-orange-600 text-white hover:bg-orange-700' 
+                      : 'bg-orange-50 hover:bg-orange-100'
+                  }`}
+                  data-testid="filter-pending"
+                >
+                  <div className={`text-2xl font-bold ${
+                    selectedFilter === 'pending' ? 'text-white' : 'text-orange-600'
+                  }`}>
                     {articles.filter(a => !a.published).length}
                   </div>
-                  <div className="text-sm text-orange-700">Pendientes</div>
-                </div>
+                  <div className={`text-sm ${
+                    selectedFilter === 'pending' ? 'text-orange-100' : 'text-orange-700'
+                  }`}>
+                    Pendientes
+                  </div>
+                </Button>
               </div>
               
               {/* Botón de actualizar noticias */}
@@ -321,7 +381,26 @@ export default function Admin() {
               </div>
             </div>
 
-            {articles.map((article) => (
+            {/* Indicador de filtro activo */}
+            {selectedFilter !== 'all' && (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-blue-700">
+                    Mostrando {filteredArticles.length} artículos {selectedFilter === 'published' ? 'publicados' : 'pendientes'}
+                  </span>
+                  <Button
+                    onClick={() => setSelectedFilter('all')}
+                    variant="ghost"
+                    size="sm"
+                    className="text-blue-600 hover:text-blue-800"
+                  >
+                    Mostrar todos
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {filteredArticles.map((article) => (
               <div 
                 key={article.id} 
                 className={`bg-white rounded-2xl shadow-lg p-6 border-l-4 transition-all duration-300 ${
