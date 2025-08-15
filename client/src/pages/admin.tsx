@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw, Trash2, Plus } from "lucide-react";
+import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw, Trash2, Plus, ImageIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -23,6 +23,28 @@ function cleanMarkdownText(text: string): string {
     .replace(/#{1,6}\s+/g, '') // Remover headers # ## ###
     .replace(/\n+/g, ' ') // Convertir saltos de línea a espacios
     .trim();
+}
+
+// Component for handling image loading with fallback
+function ArticleImage({ src, alt, className }: { src?: string | null; alt: string; className: string }) {
+  const [imageError, setImageError] = useState(false);
+
+  if (!src || imageError) {
+    return (
+      <div className={`${className} bg-gray-100 flex items-center justify-center`}>
+        <ImageIcon className="w-8 h-8 text-gray-400" />
+      </div>
+    );
+  }
+
+  return (
+    <img 
+      src={src} 
+      alt={alt}
+      className={className}
+      onError={() => setImageError(true)}
+    />
+  );
 }
 
 export default function Admin() {
@@ -412,7 +434,7 @@ export default function Admin() {
                 <div className="flex items-start gap-6">
                   {/* Imagen del artículo */}
                   <div className="flex-shrink-0">
-                    <img 
+                    <ArticleImage 
                       src={article.imageUrl} 
                       alt={article.title}
                       className="w-32 h-20 object-cover rounded-lg"
