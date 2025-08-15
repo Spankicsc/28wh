@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import CommercialBanner from "@/components/ui/commercial-banner";
@@ -6,6 +7,7 @@ import ArticleCard from "@/components/ui/article-card";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { Article } from "@shared/schema";
+import { ImageIcon } from "lucide-react";
 
 // Función para limpiar texto markdown del summary
 function cleanMarkdownText(text: string): string {
@@ -17,6 +19,28 @@ function cleanMarkdownText(text: string): string {
     .replace(/#{1,6}\s+/g, '') // Remover headers # ## ###
     .replace(/\n+/g, ' ') // Convertir saltos de línea a espacios
     .trim();
+}
+
+// Component for handling image loading with fallback
+function ArticleImage({ src, alt, className }: { src?: string | null; alt: string; className: string }) {
+  const [imageError, setImageError] = useState(false);
+
+  if (!src || imageError) {
+    return (
+      <div className={`${className} bg-gray-100 flex items-center justify-center`}>
+        <ImageIcon className="w-8 h-8 text-gray-400" />
+      </div>
+    );
+  }
+
+  return (
+    <img 
+      src={src} 
+      alt={alt}
+      className={className}
+      onError={() => setImageError(true)}
+    />
+  );
 }
 
 export default function Landing() {
@@ -100,7 +124,7 @@ export default function Landing() {
 
               {/* Featured image */}
               <div className="relative order-1 lg:order-2">
-                <img 
+                <ArticleImage 
                   src={articles[0].imageUrl} 
                   alt={articles[0].title}
                   className="rounded-xl shadow-lg w-full h-64 object-cover"
