@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { Article } from "@shared/schema";
 import { ImageIcon } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { CategorySelector } from "@/components/CategorySelector";
+import { formatTimeAgo } from "@/lib/translations";
 
 // Función para limpiar texto markdown del summary
 function cleanMarkdownText(text: string): string {
@@ -44,15 +47,34 @@ function ArticleImage({ src, alt, className }: { src?: string | null; alt: strin
 }
 
 export default function Landing() {
+  const { t } = useLanguage();
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  
   // Show landing page without authentication checks for now
   const { data: articles, isLoading: articlesLoading } = useQuery<Article[]>({
     queryKey: ["/api/articles"],
   });
 
+  // Filtrar artículos por categoría y término de búsqueda
+  const filteredArticles = articles?.filter(article => {
+    const matchesCategory = !selectedCategory || article.category === selectedCategory;
+    const matchesSearch = !searchTerm || 
+      article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      article.summary.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchesCategory && matchesSearch && article.published;
+  }) || [];
+
   return (
     <div className="min-h-screen bg-magazine-gray-50">
       <Header />
       <CommercialBanner />
+      
+      {/* Selector de categorías estético debajo del banner */}
+      <CategorySelector 
+        selectedCategory={selectedCategory}
+        onCategoryChange={setSelectedCategory}
+      />
       {/* Featured Article Section - Compact */}
       <section className="py-8">
         <div className="container mx-auto px-4">
@@ -66,34 +88,31 @@ export default function Landing() {
               </div>
               <div className="w-full h-64 bg-gray-200 rounded-xl animate-pulse"></div>
             </div>
-          ) : articles && articles.length > 0 ? (
+          ) : filteredArticles && filteredArticles.length > 0 ? (
             <div className="grid lg:grid-cols-2 gap-8 items-center max-w-5xl mx-auto">
               {/* Content */}
               <div className="order-2 lg:order-1">
                 {/* Header with category and source */}
                 <div className="flex items-center gap-3 mb-3">
                   <span className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium">
-                    {articles[0].category}
+                    {filteredArticles[0].category}
                   </span>
                   <span className="text-magazine-neutral text-sm">
-                    {articles[0].mediaName || 'Editor'}
+                    {filteredArticles[0].mediaName || t.author}
                   </span>
                   <span className="text-sm text-magazine-neutral">
-                    {articles[0].createdAt ? new Date(articles[0].createdAt).toLocaleDateString('es-ES', { 
-                      day: 'numeric', 
-                      month: 'long'
-                    }) : 'Hoy'}
+                    {filteredArticles[0].createdAt ? formatTimeAgo(new Date(filteredArticles[0].createdAt), t) : t.time.just_now}
                   </span>
                 </div>
 
                 {/* Title */}
                 <h1 className="text-2xl lg:text-3xl font-heading font-bold text-magazine-gray-900 mb-4 leading-tight">
-                  {articles[0].title}
+                  {filteredArticles[0].title}
                 </h1>
 
                 {/* Summary */}
                 <p className="text-magazine-neutral mb-6 leading-relaxed line-clamp-3">
-                  {cleanMarkdownText(articles[0].summary)}
+                  {cleanMarkdownText(filteredArticles[0].summary)}
                 </p>
 
                 {/* Stats and action */}

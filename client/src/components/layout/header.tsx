@@ -14,11 +14,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
+import LanguageSelector from "@/components/LanguageSelector";
 import type { User as UserType, Article } from "@shared/schema";
 import logoRosa from "@assets/logo-rosa_1755209696436.png";
 
 export default function Header() {
   const { user, isAuthenticated } = useAuth();
+  const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState("");
   const [location] = useLocation();
 
@@ -47,7 +50,7 @@ export default function Header() {
           <div className="container mx-auto px-4">
             <div className="flex items-center">
               <span className="text-sm font-medium mr-4 bg-white text-primary px-3 py-1 rounded-full">
-                ÚLTIMAS NOTICIAS
+                {t.latest_news}
               </span>
               <div className="flex-1 overflow-hidden">
                 <div className="animate-scroll flex whitespace-nowrap">
@@ -119,12 +122,17 @@ export default function Header() {
 
           {/* Right Side */}
           <div className="flex items-center space-x-4">
+            {/* Language Selector */}
+            <div className="hidden lg:block">
+              <LanguageSelector />
+            </div>
+            
             {/* Search */}
             <div className="hidden lg:flex items-center bg-magazine-gray-100 rounded-full px-4 py-2">
               <Search className="w-4 h-4 text-magazine-neutral mr-2" />
               <Input
                 type="text"
-                placeholder="Buscar noticias..."
+                placeholder={t.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="bg-transparent border-none outline-none text-sm w-48 p-0 focus-visible:ring-0"
@@ -169,14 +177,14 @@ export default function Header() {
                     data-testid="button-admin"
                   >
                     <User className="mr-2 h-4 w-4" />
-                    <span>Administración</span>
+                    <span>{t.admin}</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem 
                     onClick={() => window.location.href = "/api/logout"}
                     data-testid="button-logout"
                   >
                     <LogOut className="mr-2 h-4 w-4" />
-                    <span>Cerrar sesión</span>
+                    <span>{t.logout}</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -186,7 +194,7 @@ export default function Header() {
                 className="magazine-gradient text-white px-6 py-2 rounded-full font-medium hover:shadow-lg transition-all"
                 data-testid="button-login"
               >
-                Iniciar Sesión
+                {t.login}
               </Button>
             )}
             
@@ -199,12 +207,18 @@ export default function Header() {
               </SheetTrigger>
               <SheetContent side="right" className="w-[300px]">
                 <div className="flex flex-col space-y-4 mt-8">
+                  {/* Mobile Language Selector */}
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium text-gray-700">Idioma:</span>
+                    <LanguageSelector />
+                  </div>
+                  
                   {/* Mobile Search */}
                   <div className="flex items-center bg-magazine-gray-100 rounded-full px-4 py-2">
                     <Search className="w-4 h-4 text-magazine-neutral mr-2" />
                     <Input
                       type="text"
-                      placeholder="Buscar noticias..."
+                      placeholder={t.searchPlaceholder}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="bg-transparent border-none outline-none text-sm p-0 focus-visible:ring-0"

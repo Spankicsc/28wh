@@ -1,10 +1,13 @@
 import {
   users,
   articles,
+  subscribers,
   type User,
   type UpsertUser,
   type Article,
   type InsertArticle,
+  type Subscriber,
+  type InsertSubscriber,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, inArray, like } from "drizzle-orm";
@@ -34,6 +37,13 @@ export interface IStorage {
   togglePublished(id: string): Promise<Article>;
   pinArticle(id: string, position: number): Promise<Article>;
   unpinArticle(id: string): Promise<Article>;
+  
+  // Subscriber operations
+  getSubscribers(): Promise<Subscriber[]>;
+  createSubscriber(subscriber: InsertSubscriber): Promise<Subscriber>;
+  getSubscriberByEmail(email: string): Promise<Subscriber | undefined>;
+  updateSubscriber(id: string, updates: Partial<InsertSubscriber>): Promise<Subscriber>;
+  deleteSubscriber(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -329,6 +339,40 @@ export class DatabaseStorage implements IStorage {
       .returning();
     
     return article;
+  }
+
+  // Subscriber operations
+  async getSubscribers(): Promise<Subscriber[]> {
+    return await db.select().from(subscribers);
+  }
+
+  async createSubscriber(subscriberData: InsertSubscriber): Promise<Subscriber> {
+    const [subscriber] = await db
+      .insert(subscribers)
+      .values(subscriberData)
+      .returning();
+    return subscriber;
+  }
+
+  async getSubscriberByEmail(email: string): Promise<Subscriber | undefined> {
+    const [subscriber] = await db
+      .select()
+      .from(subscribers)
+      .where(eq(subscribers.email, email));
+    return subscriber;
+  }
+
+  async updateSubscriber(id: string, updates: Partial<InsertSubscriber>): Promise<Subscriber> {
+    const [updatedSubscriber] = await db
+      .update(subscribers)
+      .set(updates)
+      .where(eq(subscribers.id, id))
+      .returning();
+    return updatedSubscriber;
+  }
+
+  async deleteSubscriber(id: string): Promise<void> {
+    await db.delete(subscribers).where(eq(subscribers.id, id));
   }
 }
 

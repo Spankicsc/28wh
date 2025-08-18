@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { newsExtractor } from "./newsExtractor";
-import { insertArticleSchema } from "@shared/schema";
+import { insertArticleSchema, insertSubscriberSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService } from "./objectStorage";
 import { nanoid } from "nanoid";
@@ -1543,6 +1543,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error checking sources:", error);
       res.status(500).json({ message: "Failed to check sources" });
+    }
+  });
+
+  // Subscriber routes
+  app.get('/api/subscribers', isAuthenticated, async (req, res) => {
+    try {
+      const subscribers = await storage.getSubscribers();
+      res.json(subscribers);
+    } catch (error) {
+      console.error("Error fetching subscribers:", error);
+      res.status(500).json({ message: "Failed to fetch subscribers" });
+    }
+  });
+
+  app.post('/api/subscribers', async (req, res) => {
+    try {
+      const result = insertSubscriberSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid subscriber data",
+          errors: result.error.errors
+        });
+      }
+
+      // Check if subscriber already exists
+      const existingSubscriber = await storage.getSubscriberByEmail(result.data.email);
+      if (existingSubscriber) {
+        if (existingSubscriber.isActive) {
+          return res.status(409).json({ message: "Email already subscribed" });
+        } else {
+          // Reactivate subscriber
+          const updatedSubscriber = await storage.updateSubscriber(
+            existingSubscriber.id, 
+            { isActive: true, unsubscribedAt: null }
+          );
+          return res.json(updatedSubscriber);
+        }
+      }
+
+      const subscriber = await storage.createSubscriber(result.data);
+      res.status(201).json(subscriber);
+    } catch (error) {
+      console.error("Error creating subscriber:", error);
+      res.status(500).json({ message: "Failed to create subscriber" });
+    }
+  });
+
+  app.delete('/api/subscribers/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteSubscriber(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting subscriber:", error);
+      res.status(500).json({ message: "Failed to delete subscriber" });
     }
   });
 
