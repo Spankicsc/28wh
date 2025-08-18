@@ -52,6 +52,17 @@ export interface Translations {
   featured_article: string;
   recent_articles: string;
   
+  // Contenido estático del sitio
+  coming_soon_articles: string;
+  preparing_content: string;
+  platform_description: string;
+  exclusive_content: string;
+  exclusive_content_desc: string;
+  daily_updates: string;
+  daily_updates_desc: string;
+  female_community: string;
+  female_community_desc: string;
+  
   // Tiempo
   time: {
     just_now: string;
@@ -116,6 +127,17 @@ export const translations: Record<Language, Translations> = {
     featured_article: 'Artículo destacado',
     recent_articles: 'Artículos recientes',
     
+    // Contenido estático del sitio
+    coming_soon_articles: 'Próximamente nuevos artículos',
+    preparing_content: 'Estamos preparando contenido increíble para ti.',
+    platform_description: 'La plataforma de noticias diseñada especialmente para ti',
+    exclusive_content: 'Contenido Exclusivo',
+    exclusive_content_desc: 'Accede a artículos premium y contenido curado especialmente para nuestras lectoras.',
+    daily_updates: 'Actualización Diaria',
+    daily_updates_desc: 'Mantente al día con las últimas tendencias y noticias que realmente importan.',
+    female_community: 'Comunidad Femenina',
+    female_community_desc: 'Únete a una comunidad de mujeres empoderadas y comparte experiencias únicas.',
+    
     // Tiempo
     time: {
       just_now: 'Ahora mismo',
@@ -179,6 +201,17 @@ export const translations: Record<Language, Translations> = {
     featured_article: 'Artigo em destaque',
     recent_articles: 'Artigos recentes',
     
+    // Conteúdo estático do site
+    coming_soon_articles: 'Em breve novos artigos',
+    preparing_content: 'Estamos preparando conteúdo incrível para você.',
+    platform_description: 'A plataforma de notícias projetada especialmente para você',
+    exclusive_content: 'Conteúdo Exclusivo',
+    exclusive_content_desc: 'Acesse artigos premium e conteúdo selecionado especialmente para nossas leitoras.',
+    daily_updates: 'Atualizações Diárias',
+    daily_updates_desc: 'Mantenha-se atualizada com as últimas tendências e notícias que realmente importam.',
+    female_community: 'Comunidade Feminina',
+    female_community_desc: 'Junte-se a uma comunidade de mulheres empoderadas e compartilhe experiências únicas.',
+    
     // Tempo
     time: {
       just_now: 'Agora mesmo',
@@ -241,6 +274,17 @@ export const translations: Record<Language, Translations> = {
     latest_news: 'LATEST NEWS',
     featured_article: 'Featured article',
     recent_articles: 'Recent articles',
+    
+    // Static site content
+    coming_soon_articles: 'New articles coming soon',
+    preparing_content: 'We are preparing incredible content for you.',
+    platform_description: 'The news platform designed especially for you',
+    exclusive_content: 'Exclusive Content',
+    exclusive_content_desc: 'Access premium articles and content curated especially for our readers.',
+    daily_updates: 'Daily Updates',
+    daily_updates_desc: 'Stay up to date with the latest trends and news that really matter.',
+    female_community: 'Female Community',
+    female_community_desc: 'Join a community of empowered women and share unique experiences.',
     
     // Time
     time: {
