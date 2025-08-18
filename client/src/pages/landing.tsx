@@ -122,21 +122,21 @@ export default function Landing() {
                       <svg className="w-4 h-4 text-magazine-neutral" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
                       </svg>
-                      <span className="text-sm text-magazine-neutral">{articles[0].views}</span>
+                      <span className="text-sm text-magazine-neutral">{filteredArticles[0].views}</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <svg className="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                       </svg>
-                      <span className="text-sm text-magazine-neutral">{articles[0].likes}</span>
+                      <span className="text-sm text-magazine-neutral">{filteredArticles[0].likes}</span>
                     </div>
                   </div>
                   <Button 
-                    onClick={() => window.location.href = `/article/${articles[0].id}`}
+                    onClick={() => window.location.href = `/article/${filteredArticles[0].id}`}
                     className="magazine-gradient text-white px-4 py-2 text-sm font-medium hover:shadow-lg transition-all"
                     data-testid="button-read-featured"
                   >
-                    Leer más
+                    {t.read_more}
                   </Button>
                 </div>
               </div>
@@ -144,13 +144,13 @@ export default function Landing() {
               {/* Featured image */}
               <div className="relative order-1 lg:order-2">
                 <ArticleImage 
-                  src={articles[0].imageUrl} 
-                  alt={articles[0].title}
+                  src={filteredArticles[0].imageUrl} 
+                  alt={filteredArticles[0].title}
                   className="rounded-xl shadow-lg w-full h-64 object-cover"
                 />
-                {articles[0].sourceUrl && (
+                {filteredArticles[0].sourceUrl && (
                   <a 
-                    href={articles[0].sourceUrl} 
+                    href={filteredArticles[0].sourceUrl} 
                     target="_blank" 
                     rel="noopener noreferrer"
                     className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-sm p-2 rounded-lg shadow-md hover:bg-white transition-colors"
@@ -159,7 +159,7 @@ export default function Landing() {
                       <svg className="w-3 h-3 text-magazine-neutral" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z"/>
                       </svg>
-                      <span className="text-xs text-magazine-neutral">Fuente</span>
+                      <span className="text-xs text-magazine-neutral">{t.source}</span>
                     </div>
                   </a>
                 )}
@@ -173,10 +173,10 @@ export default function Landing() {
                 </svg>
               </div>
               <h3 className="text-xl font-heading font-semibold text-magazine-gray-900 mb-2">
-                Cargando noticia principal
+                {t.loading_main_news}
               </h3>
               <p className="text-magazine-neutral">
-                Preparando el contenido más reciente para ti.
+                {t.preparing_latest_content}
               </p>
             </div>
           )}
@@ -187,9 +187,9 @@ export default function Landing() {
         <div className="container mx-auto px-4">
           <div className="text-center mb-8">
             <h2 className="text-3xl font-heading font-bold text-magazine-gray-900 mb-3">
-              Últimas <span className="magazine-gradient-text">Noticias</span>
+              {t.latest_news_title.split(' ')[0]} <span className="magazine-gradient-text">{t.latest_news_title.split(' ')[1]}</span>
             </h2>
-            <p className="text-lg text-magazine-neutral">Noticias empoderantes de la industria de la salud con fuentes verificadas</p>
+            <p className="text-lg text-magazine-neutral">{t.empowering_news_desc}</p>
           </div>
           
           {articlesLoading ? (
@@ -205,10 +205,10 @@ export default function Landing() {
                 </div>
               ))}
             </div>
-          ) : articles && articles.length > 0 ? (
+          ) : filteredArticles && filteredArticles.length > 0 ? (
             <>
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {articles.slice(1, 7).map((article) => (
+                {(articles || []).slice(1, 7).map((article) => (
                   <ArticleCard key={article.id} article={article} />
                 ))}
               </div>
@@ -218,7 +218,7 @@ export default function Landing() {
                   className="magazine-gradient text-white px-6 py-2 text-base font-medium hover:shadow-lg transition-all"
                   data-testid="button-login-articles"
                 >
-                  Ver todos los artículos
+                  {t.view_all_articles}
                 </Button>
               </div>
             </>

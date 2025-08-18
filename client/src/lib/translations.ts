@@ -63,6 +63,14 @@ export interface Translations {
   female_community: string;
   female_community_desc: string;
   
+  // Textos adicionales de la interfaz
+  loading_main_news: string;
+  preparing_latest_content: string;
+  latest_news_title: string;
+  empowering_news_desc: string;
+  view_all_articles: string;
+  source: string;
+  
   // Tiempo
   time: {
     just_now: string;
@@ -138,6 +146,14 @@ export const translations: Record<Language, Translations> = {
     female_community: 'Comunidad Femenina',
     female_community_desc: 'Únete a una comunidad de mujeres empoderadas y comparte experiencias únicas.',
     
+    // Textos adicionales de la interfaz
+    loading_main_news: 'Cargando noticia principal',
+    preparing_latest_content: 'Preparando el contenido más reciente para ti.',
+    latest_news_title: 'Últimas Noticias',
+    empowering_news_desc: 'Noticias empoderantes de la industria de la salud con fuentes verificadas',
+    view_all_articles: 'Ver todos los artículos',
+    source: 'Fuente',
+    
     // Tiempo
     time: {
       just_now: 'Ahora mismo',
@@ -212,6 +228,14 @@ export const translations: Record<Language, Translations> = {
     female_community: 'Comunidade Feminina',
     female_community_desc: 'Junte-se a uma comunidade de mulheres empoderadas e compartilhe experiências únicas.',
     
+    // Textos adicionais da interface
+    loading_main_news: 'Carregando notícia principal',
+    preparing_latest_content: 'Preparando o conteúdo mais recente para você.',
+    latest_news_title: 'Últimas Notícias',
+    empowering_news_desc: 'Notícias empoderadoras da indústria da saúde com fontes verificadas',
+    view_all_articles: 'Ver todos os artigos',
+    source: 'Fonte',
+    
     // Tempo
     time: {
       just_now: 'Agora mesmo',
@@ -285,6 +309,14 @@ export const translations: Record<Language, Translations> = {
     daily_updates_desc: 'Stay up to date with the latest trends and news that really matter.',
     female_community: 'Female Community',
     female_community_desc: 'Join a community of empowered women and share unique experiences.',
+    
+    // Additional interface texts
+    loading_main_news: 'Loading main news',
+    preparing_latest_content: 'Preparing the latest content for you.',
+    latest_news_title: 'Latest News',
+    empowering_news_desc: 'Empowering news from the health industry with verified sources',
+    view_all_articles: 'View all articles',
+    source: 'Source',
     
     // Time
     time: {
