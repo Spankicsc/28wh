@@ -12,6 +12,11 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { CategorySelector } from "@/components/CategorySelector";
 import { formatTimeAgo } from "@/lib/translations";
 import { translateArticle } from "@/lib/contentTranslation";
+import { InteractiveLearningCorner } from "@/components/ui/interactive-learning-corner";
+import { EngagementBadges } from "@/components/ui/engagement-badges";
+import { PersonalizedContentFlow } from "@/components/ui/personalized-content-flow";
+import { ReadingDifficultyIndicator } from "@/components/ui/reading-difficulty-indicator";
+import { TextToSpeech } from "@/components/ui/text-to-speech";
 
 // Función para limpiar texto markdown del summary
 function cleanMarkdownText(text: string): string {
@@ -265,6 +270,54 @@ export default function Landing() {
           )}
         </div>
       </section>
+      {/* Advanced Features Section */}
+      <section className="py-16 bg-gradient-to-br from-purple-50 to-indigo-50">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-heading font-bold text-magazine-gray-900 mb-4">
+              Experiencia de Lectura Avanzada
+            </h2>
+            <p className="text-lg text-magazine-neutral max-w-2xl mx-auto">
+              Descubre nuevas formas de interactuar con el contenido
+            </p>
+          </div>
+          
+          <div className="grid lg:grid-cols-3 gap-8">
+            {/* Interactive Learning Corner */}
+            <div className="lg:col-span-1">
+              <InteractiveLearningCorner />
+            </div>
+            
+            {/* Personalized Content Flow */}
+            <div className="lg:col-span-1">
+              {filteredArticles.length > 0 && (
+                <PersonalizedContentFlow 
+                  articles={filteredArticles.slice(0, 6)} 
+                  onArticleSelect={(article) => window.location.href = `/article/${article.id}`}
+                />
+              )}
+            </div>
+            
+            {/* Engagement & Analysis */}
+            <div className="lg:col-span-1 space-y-6">
+              <EngagementBadges />
+              {filteredArticles.length > 0 && (
+                <>
+                  <ReadingDifficultyIndicator 
+                    content={filteredArticles[0].content || filteredArticles[0].summary}
+                    title={filteredArticles[0].title}
+                  />
+                  <TextToSpeech 
+                    text={filteredArticles[0].content || filteredArticles[0].summary}
+                    title={`Escuchar: ${filteredArticles[0].title}`}
+                  />
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
       <Newsletter />
       {/* Features Section - Moved above footer */}
       <section className="py-16 bg-white">

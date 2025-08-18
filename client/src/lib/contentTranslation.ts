@@ -1,5 +1,5 @@
 // Sistema de traducción de contenido dinámico usando OpenAI
-import { LanguageCode } from '../contexts/LanguageContext';
+type LanguageCode = 'es' | 'en' | 'pt';
 
 interface TranslationCache {
   [key: string]: {
@@ -95,8 +95,6 @@ export async function translateArticles(articles: any[], language: LanguageCode)
   if (language === 'es') {
     return articles;
   }
-
-  const { translateArticle } = useArticleTranslation();
   
   try {
     const translatedArticles = await Promise.all(
