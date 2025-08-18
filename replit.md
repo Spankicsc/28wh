@@ -127,6 +127,10 @@ The application uses three main tables:
 - Navigation menu linking to Analytics, Tags, and Monitoring dashboards
 - Improved user experience with clear recommendations
 
+**REMOVED: Advanced Reading Module** (August 2025):
+- Interactive Learning Corner, Engagement Badges, Reading Difficulty Indicator, Personalized Content Flow, and Text-to-Speech functionality were removed per user request
+- Focus remains on core multilingual news aggregation and content management
+
 ### Current Content
 The application features real news articles from both GPT-powered intelligent search and traditional RSS feeds:
 
