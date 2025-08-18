@@ -132,20 +132,33 @@ export async function setupAuth(app: Express) {
   });
 }
 
-export const isAuthenticated: RequestHandler = async (req, res, next) => {
+export const isAuthenticated: RequestHandler = async (req: any, res, next) => {
   const user = req.user as any;
 
-  if (!req.isAuthenticated() || !user.expires_at) {
+  console.log('Verificación de autenticación:', {
+    isAuthenticated: req.isAuthenticated(),
+    hasUser: !!user,
+    hasExpiresAt: !!user?.expires_at,
+    sessionId: req.session?.id,
+    url: req.url,
+    method: req.method
+  });
+
+  if (!req.isAuthenticated() || !user?.expires_at) {
+    console.log('Autenticación fallida: usuario no autenticado o sin expires_at');
     return res.status(401).json({ message: "Unauthorized" });
   }
 
   const now = Math.floor(Date.now() / 1000);
   if (now <= user.expires_at) {
+    console.log('Token válido, permitiendo acceso');
     return next();
   }
 
+  console.log('Token expirado, intentando refresh');
   const refreshToken = user.refresh_token;
   if (!refreshToken) {
+    console.log('No hay refresh token disponible');
     res.status(401).json({ message: "Unauthorized" });
     return;
   }
@@ -154,8 +167,10 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     const config = await getOidcConfig();
     const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
     updateUserSession(user, tokenResponse);
+    console.log('Token refrescado exitosamente');
     return next();
   } catch (error) {
+    console.log('Error refrescando token:', error);
     res.status(401).json({ message: "Unauthorized" });
     return;
   }

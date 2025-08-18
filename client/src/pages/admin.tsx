@@ -376,8 +376,16 @@ export default function Admin() {
 
   const deleteMultipleMutation = useMutation({
     mutationFn: async (articleIds: string[]) => {
-      const response = await apiRequest('DELETE', '/api/admin/articles/bulk', { articleIds });
-      return response.json();
+      try {
+        const response = await apiRequest('DELETE', '/api/admin/articles/bulk', { articleIds });
+        return response.json();
+      } catch (error: any) {
+        console.error('Error en deleteMultiple:', error);
+        if (error.message?.includes('401')) {
+          throw new Error('No autorizado. Por favor, inicia sesión nuevamente.');
+        }
+        throw error;
+      }
     },
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
@@ -389,12 +397,24 @@ export default function Admin() {
         description: data.message || "Los artículos seleccionados han sido eliminados",
       });
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error('Error completo:', error);
+      const isAuthError = error.message?.includes('401') || error.message?.includes('No autorizado');
+      
       toast({
         title: "Error al eliminar",
-        description: "No se pudieron eliminar los artículos seleccionados. Inténtalo de nuevo.",
+        description: isAuthError 
+          ? "Tu sesión ha expirado. Por favor, inicia sesión nuevamente."
+          : "No se pudieron eliminar los artículos seleccionados. Inténtalo de nuevo.",
         variant: "destructive",
       });
+      
+      if (isAuthError) {
+        // Redirigir al login después de un pequeño delay
+        setTimeout(() => {
+          window.location.href = '/api/login';
+        }, 2000);
+      }
     },
   });
 
@@ -486,6 +506,8 @@ export default function Admin() {
       return;
     }
 
+    console.log('Intentando eliminar artículos:', selectedArticles);
+    
     if (window.confirm(`¿Estás seguro de que quieres eliminar ${selectedArticles.length} artículo(s)? Esta acción no se puede deshacer.`)) {
       deleteMultipleMutation.mutate(selectedArticles);
     }

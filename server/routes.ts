@@ -191,9 +191,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete multiple articles from admin panel
-  app.delete('/api/admin/articles/bulk', isAuthenticated, async (req, res) => {
+  app.delete('/api/admin/articles/bulk', isAuthenticated, async (req: any, res) => {
     try {
       const { articleIds } = req.body;
+      
+      console.log('User autenticado:', req.user?.claims?.sub);
+      console.log('Request body:', req.body);
       
       if (!articleIds || !Array.isArray(articleIds) || articleIds.length === 0) {
         return res.status(400).json({ message: "Se requiere una lista de IDs de artículos" });
@@ -208,7 +211,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error deleting multiple articles:", error);
-      res.status(500).json({ message: "Failed to delete articles" });
+      res.status(500).json({ message: "No se pudieron eliminar los artículos seleccionados" });
     }
   });
 
