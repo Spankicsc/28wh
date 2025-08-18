@@ -29,8 +29,11 @@ export interface IStorage {
   incrementLikes(id: string): Promise<void>;
   getArticlesByCategory(category: string): Promise<Article[]>;
   getPublishedArticles(): Promise<Article[]>;
+  getPublishedArticlesWithPinning(): Promise<Article[]>;
   clearAllArticles(): Promise<void>;
   togglePublished(id: string): Promise<Article>;
+  pinArticle(id: string, position: number): Promise<Article>;
+  unpinArticle(id: string): Promise<Article>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -270,6 +273,62 @@ export class DatabaseStorage implements IStorage {
     }
 
     return userIds;
+  }
+
+  async getPublishedArticlesWithPinning(): Promise<Article[]> {
+    const allPublished = await db
+      .select()
+      .from(articles)
+      .where(eq(articles.published, true))
+      .orderBy(desc(articles.createdAt));
+
+    // Separate pinned and unpinned articles
+    const pinnedArticles = allPublished.filter(a => a.pinnedPosition !== null).sort((a, b) => (a.pinnedPosition || 0) - (b.pinnedPosition || 0));
+    const unpinnedArticles = allPublished.filter(a => a.pinnedPosition === null);
+
+    // Insert pinned articles at their designated positions
+    const result: Article[] = [];
+    let unpinnedIndex = 0;
+
+    for (let i = 0; i < Math.max(unpinnedArticles.length + pinnedArticles.length, 10); i++) {
+      const pinnedAtPosition = pinnedArticles.find(a => a.pinnedPosition === i + 1);
+      
+      if (pinnedAtPosition) {
+        result.push(pinnedAtPosition);
+      } else if (unpinnedIndex < unpinnedArticles.length) {
+        result.push(unpinnedArticles[unpinnedIndex]);
+        unpinnedIndex++;
+      }
+    }
+
+    return result;
+  }
+
+  async pinArticle(id: string, position: number): Promise<Article> {
+    // First, unpin any existing article at this position
+    await db
+      .update(articles)
+      .set({ pinnedPosition: null, updatedAt: new Date() })
+      .where(eq(articles.pinnedPosition, position));
+
+    // Then pin the new article
+    const [article] = await db
+      .update(articles)
+      .set({ pinnedPosition: position, updatedAt: new Date() })
+      .where(eq(articles.id, id))
+      .returning();
+    
+    return article;
+  }
+
+  async unpinArticle(id: string): Promise<Article> {
+    const [article] = await db
+      .update(articles)
+      .set({ pinnedPosition: null, updatedAt: new Date() })
+      .where(eq(articles.id, id))
+      .returning();
+    
+    return article;
   }
 }
 

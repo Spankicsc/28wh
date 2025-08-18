@@ -27,7 +27,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Article routes
   app.get('/api/articles', async (req, res) => {
     try {
-      const articles = await storage.getPublishedArticles();
+      const articles = await storage.getPublishedArticlesWithPinning();
       res.json(articles);
     } catch (error) {
       console.error("Error fetching articles:", error);
@@ -229,6 +229,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error publishing multiple articles:", error);
       res.status(500).json({ message: "Failed to publish articles" });
+    }
+  });
+
+  // Pin article to specific position (admin only)
+  app.patch('/api/admin/articles/:id/pin', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { position } = req.body;
+      
+      if (!position || position !== 4) {
+        return res.status(400).json({ message: "Solo se permite pinear en la posición 4" });
+      }
+      
+      const article = await storage.pinArticle(id, position);
+      res.json({ 
+        message: `Artículo pineado en la posición ${position}`,
+        article 
+      });
+    } catch (error) {
+      console.error("Error pinning article:", error);
+      res.status(500).json({ message: "Error al pinear artículo" });
+    }
+  });
+
+  // Unpin article (admin only)
+  app.patch('/api/admin/articles/:id/unpin', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const article = await storage.unpinArticle(id);
+      res.json({ 
+        message: "Artículo despineado exitosamente",
+        article 
+      });
+    } catch (error) {
+      console.error("Error unpinning article:", error);
+      res.status(500).json({ message: "Error al despinear artículo" });
     }
   });
 

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw, Trash2, Plus, ImageIcon } from "lucide-react";
+import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw, Trash2, Plus, ImageIcon, Pin, PinOff } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -276,6 +276,52 @@ export default function Admin() {
       toast({
         title: "Error en RSS comprensivo",
         description: "No se pudieron extraer noticias de los feeds comprensivos. Inténtalo de nuevo.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const pinArticleMutation = useMutation({
+    mutationFn: async (articleId: string) => {
+      const response = await apiRequest('PATCH', `/api/admin/articles/${articleId}/pin`, { position: 4 });
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
+      toast({
+        title: "¡Artículo pineado!",
+        description: data.message || "El artículo ha sido pineado en la cuarta posición",
+      });
+    },
+    onError: (error) => {
+      console.error('Error pineando artículo:', error);
+      toast({
+        title: "Error al pinear",
+        description: "No se pudo pinear el artículo. Inténtalo de nuevo.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const unpinArticleMutation = useMutation({
+    mutationFn: async (articleId: string) => {
+      const response = await apiRequest('PATCH', `/api/admin/articles/${articleId}/unpin`);
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
+      toast({
+        title: "Artículo despineado",
+        description: data.message || "El artículo ya no está pineado",
+      });
+    },
+    onError: (error) => {
+      console.error('Error despineando artículo:', error);
+      toast({
+        title: "Error al despinear",
+        description: "No se pudo despinear el artículo. Inténtalo de nuevo.",
         variant: "destructive",
       });
     },
@@ -992,6 +1038,12 @@ export default function Admin() {
                         }`}>
                           {article.published ? 'Publicado' : 'Borrador'}
                         </span>
+                        {article.pinnedPosition === 4 && (
+                          <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1">
+                            <Pin className="w-3 h-3" />
+                            Pineado #4
+                          </span>
+                        )}
                       </div>
                     </div>
                     
@@ -1060,6 +1112,37 @@ export default function Admin() {
                         </>
                       )}
                     </Button>
+
+                    {/* Botón de Pin - Solo para artículos publicados */}
+                    {article.published && (
+                      <Button
+                        onClick={() => article.pinnedPosition === 4 
+                          ? unpinArticleMutation.mutate(article.id)
+                          : pinArticleMutation.mutate(article.id)
+                        }
+                        disabled={pinArticleMutation.isPending || unpinArticleMutation.isPending}
+                        className={`${
+                          article.pinnedPosition === 4
+                            ? 'bg-yellow-500 hover:bg-yellow-600 text-white' 
+                            : 'bg-gray-500 hover:bg-gray-600 text-white'
+                        } px-4 py-2 text-sm transition-colors`}
+                        data-testid={`button-pin-${article.id}`}
+                      >
+                        {(pinArticleMutation.isPending || unpinArticleMutation.isPending) ? (
+                          <Clock className="w-4 h-4 animate-spin" />
+                        ) : article.pinnedPosition === 4 ? (
+                          <>
+                            <PinOff className="w-4 h-4 mr-1" />
+                            Quitar Pin
+                          </>
+                        ) : (
+                          <>
+                            <Pin className="w-4 h-4 mr-1" />
+                            Pin 4ta pos
+                          </>
+                        )}
+                      </Button>
+                    )}
                     
                     <Button
                       onClick={() => window.location.href = `/article/${article.id}`}

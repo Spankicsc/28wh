@@ -65,10 +65,21 @@ The application uses three main tables:
 - Finds ~15 high-quality, relevant articles per search
 - API endpoint: `/api/search-empowerment-news`
 
+**NEW: Article Pinning System**:
+- Pin any published article to the 4th position on homepage
+- Strategic positioning: visible but not overly prominent
+- Visual indicators in admin panel showing pinned status
+- One-click pin/unpin functionality for published articles
+- Automatic homepage reordering with pinned articles in designated positions
+- Database schema includes pinnedPosition field for flexible positioning
+
 **Enhanced Admin Interface**:
 - Side-by-side comparison: GPT Search vs RSS Feed vs Comprehensive RSS
 - Purple-themed GPT search button with loading states
-- Informational card explaining the difference between search methods
+- Blue-themed Comprehensive RSS button with specialized 27-feed processing
+- Informational card explaining all three extraction methods
+- Pin/unpin buttons for strategic article positioning
+- Visual status indicators for pinned articles
 - Improved user experience with clear recommendations
 
 ### Current Content
