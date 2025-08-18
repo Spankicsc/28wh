@@ -45,18 +45,28 @@ The application uses three main tables:
 
 ### Recent Changes (August 2025)
 
-**NEW: GPT-Powered News Search System**:
-- Implemented intelligent GPT-4o integration for targeted news discovery
+**NEW: Comprehensive Multi-RSS Feed System**:
+- Implemented multi-RSS processor supporting 27 specialized feeds across 6 categories
+- Support for RSS XML, Atom XML, and JSON feed formats
+- Intelligent categorization system mapping feeds to content categories
+- New feed categories: Instituciones y Regulación, Industria y Empresas, Ciencia y Salud Femenina, Políticas Públicas y Programas, Comunidad y Premiaciones 28WH, Campañas de Marketing Farma
+- Comprehensive source mapping for WHO, PAHO, Government of Mexico, UN Women, FiercePharma, Roche, Sanofi, Nature, Science Daily, PMFarma, InformaBTL
+- Automatic duplicate removal and content verification
+- Batch processing with rate limiting to respect source server limits
+- New API endpoint: `/api/extract-comprehensive-rss`
+- System users created for all new RSS sources
+
+**UPDATED: GPT-Powered News Search System**:
+- Intelligent GPT-4o integration for targeted news discovery
 - Specialized search for women's achievements in health and pharmaceutical industry
 - Geographic focus: Mexico, Latinoamérica, and global stories
 - Source credibility verification with trusted domain validation
 - English to Spanish content translation capabilities
 - Finds ~15 high-quality, relevant articles per search
-- New API endpoint: `/api/search-empowerment-news`
-- Admin interface enhanced with "Búsqueda GPT" button
+- API endpoint: `/api/search-empowerment-news`
 
 **Enhanced Admin Interface**:
-- Side-by-side comparison: GPT Search vs RSS Feed
+- Side-by-side comparison: GPT Search vs RSS Feed vs Comprehensive RSS
 - Purple-themed GPT search button with loading states
 - Informational card explaining the difference between search methods
 - Improved user experience with clear recommendations

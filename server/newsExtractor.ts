@@ -2,6 +2,7 @@ import { Article } from "@shared/schema";
 import { nanoid } from "nanoid";
 import { ObjectStorageService } from "./objectStorage";
 import OpenAI from "openai";
+import { MultiRSSProcessor } from "./multiRssProcessor";
 
 interface RSSFeedItem {
   title: string;
@@ -37,17 +38,19 @@ interface GPTNewsItem {
 }
 
 export class NewsExtractor {
-  private readonly rssUrl = "https://rss.app/feeds/v1.1/_LnEf3dnl0Lsp33YH.json";
+  private readonly rssUrl = "https://rss.app/feeds/v1.1/_LnEf3dnl0Lsp33YH.json"; // Legacy RSS feed for fallback
   private objectStorageService = new ObjectStorageService();
   private openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  private multiRssProcessor = new MultiRSSProcessor();
   
   // Extract source name from URL domain
   private getSourceFromUrl(url: string): string {
     try {
       const domain = new URL(url).hostname.toLowerCase();
       
-      // Map domains to readable source names
+      // Map domains to readable source names (includes legacy + new RSS feeds)
       const sourceMap: { [key: string]: string } = {
+        // Legacy sources
         'consultorsalud.com.mx': 'ConsultorSalud México',
         'consultorsalud.com': 'ConsultorSalud México',
         'vanguardia-industrial.net': 'Vanguardia Industrial',
@@ -67,7 +70,20 @@ export class NewsExtractor {
         'forbes.com': 'Forbes',
         'expansion.mx': 'Expansión México',
         'milenio.com': 'Milenio',
-        'eluniversal.com.mx': 'El Universal México'
+        'eluniversal.com.mx': 'El Universal México',
+        // New RSS feed sources
+        'who.int': 'OMS/WHO',
+        'paho.org': 'OPS/PAHO',
+        'gob.mx': 'Gobierno de México',
+        'unwomen.org': 'ONU Mujeres',
+        'fiercepharma.com': 'FiercePharma',
+        'roche.com': 'Roche',
+        'sanofi.com': 'Sanofi',
+        'nature.com': 'Nature',
+        'sciencedaily.com': 'Science Daily',
+        'pmfarma.com': 'PMFarma',
+        'informabtl.com': 'InformaBTL',
+        'news.google.com': 'Google News'
       };
       
       // Check for exact domain match
@@ -97,9 +113,10 @@ export class NewsExtractor {
     }
   }
 
-  // Media source to user ID mapping
-  private getAuthorId(source: string): string {
+  // Media source to user ID mapping (includes legacy + new RSS feeds)
+  public getAuthorId(source: string): string {
     const authorMap: { [key: string]: string } = {
+      // Legacy sources
       "ConsultorSalud México": "consultorsalud-mexico",
       "Google News México": "google-news-mexico",
       "Vanguardia Industrial": "rss-feed-28wh",
@@ -111,7 +128,20 @@ export class NewsExtractor {
       "El Tiempo": "rss-feed-28wh",
       "Ciudadanía Express": "rss-feed-28wh",
       "Jorge Castro Noriega": "rss-feed-28wh",
-      "El Debate": "rss-feed-28wh"
+      "El Debate": "rss-feed-28wh",
+      // New RSS feed sources
+      "OMS/WHO": "oms-who-oficial",
+      "OPS/PAHO": "ops-paho-oficial", 
+      "Gobierno de México": "gobierno-mexico",
+      "ONU Mujeres": "onu-mujeres-oficial",
+      "FiercePharma": "fiercepharma-editorial",
+      "Roche": "roche-oficial",
+      "Sanofi": "sanofi-oficial",
+      "Nature": "nature-editorial",
+      "Science Daily": "sciencedaily-editorial",
+      "PMFarma": "pmfarma-editorial",
+      "InformaBTL": "informabtl-editorial",
+      "Google News": "google-news-mexico"
     };
     return authorMap[source] || "rss-feed-28wh";
   }
@@ -201,6 +231,38 @@ export class NewsExtractor {
     }
   }
 
+  // NEW: Extract news from multiple RSS feeds using the comprehensive feed list
+  async extractNewsFromMultipleRSSFeeds(): Promise<RSSFeedItem[]> {
+    try {
+      console.log('Extrayendo noticias de múltiples RSS feeds...');
+      
+      const parsedItems = await this.multiRssProcessor.fetchAllFeeds();
+      
+      if (!parsedItems || parsedItems.length === 0) {
+        console.log('No se obtuvieron artículos de los RSS feeds múltiples, usando RSS legacy');
+        return this.extractNewsFromRSSFeed(); // Fallback to legacy RSS
+      }
+
+      // Convert parsed items to RSSFeedItem format
+      const rssItems: RSSFeedItem[] = parsedItems.map(item => ({
+        title: item.title,
+        url: item.url,
+        source: item.source,
+        publishedAt: item.publishedAt,
+        description: item.description,
+        imageUrl: item.imageUrl
+      }));
+
+      console.log(`${rssItems.length} artículos procesados exitosamente desde múltiples RSS feeds`);
+      return rssItems;
+      
+    } catch (error) {
+      console.error('Error al extraer noticias de RSS feeds múltiples:', error);
+      return this.extractNewsFromRSSFeed(); // Fallback to legacy RSS
+    }
+  }
+
+  // LEGACY: Extract news from single RSS feed (kept for fallback)
   async extractNewsFromRSSFeed(): Promise<RSSFeedItem[]> {
     try {
       console.log('Extrayendo noticias del RSS feed...');
@@ -316,26 +378,53 @@ export class NewsExtractor {
     return `Información actualizada sobre ${title.toLowerCase()} y su impacto en el desarrollo del país.`;
   }
 
-  categorizeNews(title: string, description: string): string {
+  public categorizeNews(title: string, description: string): string {
     const content = (title + ' ' + description).toLowerCase();
     
-    if (content.includes('salud') || content.includes('médic') || content.includes('cancer') || content.includes('hospital')) {
-      return 'Salud';
+    // Check for new category patterns first (more specific)
+    if (content.includes('who') || content.includes('oms') || content.includes('paho') || content.includes('ops') || 
+        content.includes('cofepris') || content.includes('gob.mx') || content.includes('regulac') || content.includes('normativ')) {
+      return 'Instituciones y Regulación';
     }
-    if (content.includes('liderazgo') || content.includes('directo') || content.includes('ceo') || content.includes('gerente')) {
-      return 'Liderazgo';
+    if (content.includes('roche') || content.includes('sanofi') || content.includes('farmacéutic') || 
+        content.includes('fiercepharma') || content.includes('laboratorio') || content.includes('industria')) {
+      return 'Industria y Empresas';
     }
-    if (content.includes('ciencia') || content.includes('investig') || content.includes('tecnolog') || content.includes('stem')) {
-      return 'Ciencia';
+    if (content.includes('nature') || content.includes('science') || content.includes('ensayo clínico') || 
+        content.includes('ginecología') || content.includes('salud femenina') || content.includes('women\'s health')) {
+      return 'Ciencia y Salud Femenina';
     }
-    if (content.includes('educación') || content.includes('univers') || content.includes('estudi') || content.includes('beca')) {
-      return 'Educación';
+    if (content.includes('política pública') || content.includes('programa gubernamental') || 
+        content.includes('inmujeres') || content.includes('gobierno') || content.includes('public policy')) {
+      return 'Políticas Públicas y Programas';
     }
-    if (content.includes('empleo') || content.includes('carrera') || content.includes('trabajo') || content.includes('profesional')) {
-      return 'Carrera';
+    if (content.includes('28wh') || content.includes('premio') || content.includes('aspid') || 
+        content.includes('reconocimiento') || content.includes('award')) {
+      return 'Comunidad, Premiaciones y 28WH';
+    }
+    if (content.includes('marketing') || content.includes('campaña') || content.includes('publicidad') || 
+        content.includes('pmfarma') || content.includes('informabtl')) {
+      return 'Campañas de Marketing Farma';
     }
     
-    return 'Empoderamiento';
+    // Legacy categories for backward compatibility
+    if (content.includes('salud') || content.includes('médic') || content.includes('cancer') || content.includes('hospital')) {
+      return 'Ciencia y Salud Femenina';
+    }
+    if (content.includes('liderazgo') || content.includes('directo') || content.includes('ceo') || content.includes('gerente')) {
+      return 'Industria y Empresas';
+    }
+    if (content.includes('ciencia') || content.includes('investig') || content.includes('tecnolog') || content.includes('stem')) {
+      return 'Ciencia y Salud Femenina';
+    }
+    if (content.includes('educación') || content.includes('univers') || content.includes('estudi') || content.includes('beca')) {
+      return 'Políticas Públicas y Programas';
+    }
+    if (content.includes('empleo') || content.includes('carrera') || content.includes('trabajo') || content.includes('profesional')) {
+      return 'Industria y Empresas';
+    }
+    
+    return 'Instituciones y Regulación';
   }
 
   private getCategoryImage(category: string): string {
@@ -453,10 +542,10 @@ export class NewsExtractor {
 
   async extractLatestNews(): Promise<Partial<Article>[]> {
     try {
-      console.log('Iniciando extracción de noticias del RSS feed...');
+      console.log('Iniciando extracción de noticias de múltiples RSS feeds...');
       
-      // Extract from RSS feed
-      const allArticles = await this.extractNewsFromRSSFeed();
+      // Extract from multiple RSS feeds (NEW comprehensive system)
+      const allArticles = await this.extractNewsFromMultipleRSSFeeds();
       
       if (allArticles.length === 0) {
         console.log('No se obtuvieron artículos del RSS feed, usando noticias almacenadas');

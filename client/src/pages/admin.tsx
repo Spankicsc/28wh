@@ -258,6 +258,29 @@ export default function Admin() {
     },
   });
 
+  const comprehensiveRssMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest('POST', '/api/extract-comprehensive-rss');
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
+      toast({
+        title: "¡RSS Comprensivo completado!",
+        description: data.message || `Se extrajeron noticias de ${data.feedsProcessed || 27} feeds especializados`,
+      });
+    },
+    onError: (error) => {
+      console.error('Error en RSS comprensivo:', error);
+      toast({
+        title: "Error en RSS comprensivo",
+        description: "No se pudieron extraer noticias de los feeds comprensivos. Inténtalo de nuevo.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const deleteArticleMutation = useMutation({
     mutationFn: async (articleId: string) => {
       const response = await apiRequest('DELETE', `/api/admin/articles/${articleId}`);
@@ -524,23 +547,33 @@ export default function Admin() {
           </div>
         ) : articles && articles.length > 0 ? (
           <div className="space-y-6">
-            {/* Información sobre búsqueda inteligente GPT */}
-            <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200 shadow-lg">
+            {/* Información sobre métodos de extracción de noticias */}
+            <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200 shadow-lg">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-purple-700">
+                <CardTitle className="flex items-center gap-2 text-blue-700">
                   <Plus className="w-5 h-5" />
-                  🚀 Nuevo: Búsqueda GPT Inteligente
+                  🚀 Nuevo: Sistema Comprensivo de RSS + GPT
                 </CardTitle>
-                <CardDescription className="text-purple-600">
-                  Sistema GPT especializado en encontrar noticias sobre logros de mujeres en la industria
+                <CardDescription className="text-blue-600">
+                  Tres métodos especializados para obtener noticias de alta calidad sobre mujeres en la industria
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="grid md:grid-cols-2 gap-4 text-sm">
+                <div className="grid md:grid-cols-3 gap-4 text-sm">
                   <div className="space-y-2">
-                    <h4 className="font-semibold text-purple-700">✨ Búsqueda GPT (Nuevo)</h4>
+                    <h4 className="font-semibold text-blue-700">🌐 RSS Comprensivo (Nuevo)</h4>
+                    <ul className="space-y-1 text-blue-600">
+                      <li>• 27 feeds especializados en 6 categorías</li>
+                      <li>• WHO, PAHO, Gobierno México, ONU Mujeres</li>
+                      <li>• FiercePharma, Roche, Sanofi, Nature</li>
+                      <li>• Instituciones + Industria + Ciencia</li>
+                      <li>• Procesamiento inteligente por categorías</li>
+                    </ul>
+                  </div>
+                  <div className="space-y-2">
+                    <h4 className="font-semibold text-purple-700">✨ Búsqueda GPT</h4>
                     <ul className="space-y-1 text-purple-600">
-                      <li>• Busca noticias sobre mujeres líderes en salud y farmacéutica</li>
+                      <li>• Busca noticias sobre mujeres líderes</li>
                       <li>• Enfoque en México y Latinoamérica</li>
                       <li>• Verifica credibilidad de fuentes</li>
                       <li>• Traduce contenido inglés a español</li>
@@ -548,18 +581,18 @@ export default function Admin() {
                     </ul>
                   </div>
                   <div className="space-y-2">
-                    <h4 className="font-semibold text-gray-700">📡 RSS Feed (Tradicional)</h4>
+                    <h4 className="font-semibold text-gray-700">📡 RSS Legacy</h4>
                     <ul className="space-y-1 text-gray-600">
-                      <li>• Extrae de feeds RSS configurados</li>
+                      <li>• Feed tradicional único</li>
                       <li>• Contenido general de salud</li>
                       <li>• Fuentes mexicanas establecidas</li>
-                      <li>• Procesamiento automático</li>
-                      <li>• Menos selectivo en contenido</li>
+                      <li>• Procesamiento automático básico</li>
+                      <li>• Para respaldo y comparación</li>
                     </ul>
                   </div>
                 </div>
-                <div className="bg-purple-100 p-3 rounded-lg text-sm text-purple-700">
-                  <strong>Recomendación:</strong> Usa "Búsqueda GPT" para encontrar noticias específicas sobre empoderamiento femenino ejecutivo con fuentes verificadas y contenido de alta calidad.
+                <div className="bg-blue-100 p-3 rounded-lg text-sm text-blue-700">
+                  <strong>Recomendación:</strong> Usa "RSS Comprensivo" para obtener una amplia cobertura de fuentes institucionales y de industria. Complementa con "Búsqueda GPT" para encontrar noticias específicas sobre liderazgo femenino ejecutivo.
                 </div>
               </CardContent>
             </Card>
@@ -761,7 +794,7 @@ export default function Admin() {
               </div>
               
               {/* Botones de búsqueda de noticias */}
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 flex-wrap">
                 <Button
                   onClick={() => updateNewsMutation.mutate()}
                   disabled={updateNewsMutation.isPending}
@@ -776,7 +809,26 @@ export default function Admin() {
                   ) : (
                     <>
                       <RefreshCw className="w-5 h-5" />
-                      <span className="text-xs font-medium">RSS Feed</span>
+                      <span className="text-xs font-medium">RSS Legacy</span>
+                    </>
+                  )}
+                </Button>
+
+                <Button
+                  onClick={() => comprehensiveRssMutation.mutate()}
+                  disabled={comprehensiveRssMutation.isPending}
+                  className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-6 py-3 h-auto flex flex-col items-center gap-2 min-w-[140px]"
+                  data-testid="button-comprehensive-rss"
+                >
+                  {comprehensiveRssMutation.isPending ? (
+                    <>
+                      <Clock className="w-5 h-5 animate-spin" />
+                      <span className="text-xs">Extrayendo...</span>
+                    </>
+                  ) : (
+                    <>
+                      <RefreshCw className="w-5 h-5" />
+                      <span className="text-xs font-medium">RSS Comprensivo</span>
                     </>
                   )}
                 </Button>

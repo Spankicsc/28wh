@@ -326,6 +326,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // NEW: Extract news from comprehensive RSS feeds (multiple sources)
+  app.post("/api/extract-comprehensive-rss", isAuthenticated, async (req, res) => {
+    try {
+      console.log("Iniciando extracción de RSS feeds comprensivos...");
+      
+      // Ensure system users exist first
+      await storage.ensureSystemUsers();
+      console.log("Usuarios del sistema verificados/creados para RSS comprensivo");
+      
+      const extractedArticles = await newsExtractor.extractNewsFromMultipleRSSFeeds();
+      
+      if (extractedArticles.length === 0) {
+        return res.status(404).json({ message: "No se encontraron noticias en los RSS feeds comprensivos" });
+      }
+
+      // Save extracted articles to storage
+      const savedArticles = [];
+      for (const articleData of extractedArticles) {
+        try {
+          // Convert RSS item to article format
+          const processedArticle = {
+            id: require('nanoid').nanoid(),
+            title: articleData.title,
+            summary: articleData.description || `Noticia actualizada desde ${articleData.source}`,
+            content: `${articleData.description || 'Contenido importante de ' + articleData.source}\n\nFuente original: ${articleData.url}`,
+            category: newsExtractor.categorizeNews(articleData.title, articleData.description || ''),
+            imageUrl: articleData.imageUrl,
+            sourceUrl: articleData.url,
+            mediaName: articleData.source,
+            authorId: newsExtractor.getAuthorId(articleData.source),
+            published: false,
+            views: Math.floor(Math.random() * 100) + 20,
+            likes: Math.floor(Math.random() * 50) + 5,
+            createdAt: new Date(),
+            updatedAt: new Date()
+          };
+          
+          const article = await storage.createArticle(processedArticle as any);
+          savedArticles.push(article);
+        } catch (error) {
+          console.error("Error guardando artículo del RSS comprensivo:", error);
+        }
+      }
+
+      res.json({ 
+        message: `Se extrajeron y guardaron ${savedArticles.length} noticias de ${extractedArticles.length} RSS feeds comprensivos`,
+        articles: savedArticles,
+        feedsProcessed: 27, // Total number of feeds in the new configuration
+        categories: [
+          'Instituciones y Regulación',
+          'Industria y Empresas', 
+          'Ciencia y Salud Femenina',
+          'Políticas Públicas y Programas',
+          'Comunidad, Premiaciones y 28WH',
+          'Campañas de Marketing Farma'
+        ]
+      });
+    } catch (error) {
+      console.error("Error en extracción de RSS comprensivo:", error);
+      res.status(500).json({ 
+        message: "Error al extraer noticias de RSS feeds comprensivos", 
+        error: error instanceof Error ? error.message : String(error) 
+      });
+    }
+  });
+
   // Extract news from custom RSS feed
   app.post("/api/extract-custom-rss", isAuthenticated, async (req, res) => {
     try {

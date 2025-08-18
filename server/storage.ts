@@ -170,6 +170,7 @@ export class DatabaseStorage implements IStorage {
   // Ensure system users exist for media sources
   async ensureSystemUsers(): Promise<{ [key: string]: string }> {
     const systemUsers = [
+      // Legacy RSS feed users
       {
         id: "consultorsalud-mexico",
         email: "noticias@consultorsalud.com.mx",
@@ -181,6 +182,79 @@ export class DatabaseStorage implements IStorage {
         email: "news@google.com.mx",
         firstName: "Google News",
         lastName: "México"
+      },
+      {
+        id: "rss-feed-28wh",
+        email: "rss@28wh.com",
+        firstName: "RSS Feed",
+        lastName: "28WH"
+      },
+      // New comprehensive RSS feed users
+      {
+        id: "oms-who-oficial",
+        email: "media@who.int",
+        firstName: "OMS",
+        lastName: "WHO"
+      },
+      {
+        id: "ops-paho-oficial",
+        email: "media@paho.org",
+        firstName: "OPS",
+        lastName: "PAHO"
+      },
+      {
+        id: "gobierno-mexico",
+        email: "comunicacion@gob.mx",
+        firstName: "Gobierno de",
+        lastName: "México"
+      },
+      {
+        id: "onu-mujeres-oficial",
+        email: "communications@unwomen.org",
+        firstName: "ONU",
+        lastName: "Mujeres"
+      },
+      {
+        id: "fiercepharma-editorial",
+        email: "editorial@fiercepharma.com",
+        firstName: "FiercePharma",
+        lastName: "Editorial"
+      },
+      {
+        id: "roche-oficial",
+        email: "media@roche.com",
+        firstName: "Roche",
+        lastName: "Oficial"
+      },
+      {
+        id: "sanofi-oficial",
+        email: "media@sanofi.com",
+        firstName: "Sanofi",
+        lastName: "Oficial"
+      },
+      {
+        id: "nature-editorial",
+        email: "editorial@nature.com",
+        firstName: "Nature",
+        lastName: "Editorial"
+      },
+      {
+        id: "sciencedaily-editorial",
+        email: "editorial@sciencedaily.com",
+        firstName: "Science Daily",
+        lastName: "Editorial"
+      },
+      {
+        id: "pmfarma-editorial",
+        email: "redaccion@pmfarma.com",
+        firstName: "PMFarma",
+        lastName: "Editorial"
+      },
+      {
+        id: "informabtl-editorial",
+        email: "redaccion@informabtl.com",
+        firstName: "InformaBTL",
+        lastName: "Editorial"
       }
     ];
 
