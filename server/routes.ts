@@ -1612,7 +1612,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { text, targetLanguage, contentType } = req.body;
 
-      if (!text || !targetLanguage) {
+      if (!text || !text.trim() || !targetLanguage) {
         return res.status(400).json({ message: 'Text and target language are required' });
       }
 

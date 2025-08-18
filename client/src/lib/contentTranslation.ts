@@ -21,8 +21,8 @@ export async function translateContent(
   targetLanguage: LanguageCode,
   contentType: 'title' | 'summary' | 'category' = 'summary'
 ): Promise<string> {
-  // Si el idioma es español, retornar el texto original
-  if (targetLanguage === 'es') {
+  // Si el idioma es español o texto vacío, retornar el texto original
+  if (targetLanguage === 'es' || !text || !text.trim()) {
     return text;
   }
 
