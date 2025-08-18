@@ -132,7 +132,7 @@ export default function Header() {
               <Search className="w-4 h-4 text-magazine-neutral mr-2" />
               <Input
                 type="text"
-                placeholder={t.searchPlaceholder}
+                placeholder={t.search + "..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="bg-transparent border-none outline-none text-sm w-48 p-0 focus-visible:ring-0"
@@ -218,7 +218,7 @@ export default function Header() {
                     <Search className="w-4 h-4 text-magazine-neutral mr-2" />
                     <Input
                       type="text"
-                      placeholder={t.searchPlaceholder}
+                      placeholder={t.search + "..."}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="bg-transparent border-none outline-none text-sm p-0 focus-visible:ring-0"
