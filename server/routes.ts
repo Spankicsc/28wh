@@ -10,6 +10,12 @@ import { nanoid } from "nanoid";
 import { analyticsService } from './analyticsService';
 import { taggingSystem } from './taggingSystem';
 import { monitoringService } from './monitoringService';
+import OpenAI from 'openai';
+
+// Inicializar OpenAI client
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -1598,6 +1604,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting subscriber:", error);
       res.status(500).json({ message: "Failed to delete subscriber" });
+    }
+  });
+
+  // Translation endpoint
+  app.post('/api/translate', async (req, res) => {
+    try {
+      const { text, targetLanguage, contentType } = req.body;
+
+      if (!text || !targetLanguage) {
+        return res.status(400).json({ message: 'Text and target language are required' });
+      }
+
+      // Skip translation for Spanish
+      if (targetLanguage === 'es') {
+        return res.json({ translatedText: text });
+      }
+
+      const languageNames = {
+        'pt': 'Portuguese',
+        'en': 'English'
+      };
+
+      const targetLang = languageNames[targetLanguage as keyof typeof languageNames];
+      if (!targetLang) {
+        return res.status(400).json({ message: 'Unsupported target language' });
+      }
+
+      // Create system prompt based on content type
+      let systemPrompt = `You are a professional translator specializing in news and health industry content. 
+      Translate the following ${contentType || 'text'} from Spanish to ${targetLang}. 
+      Keep the same tone, style, and meaning. For news content, maintain journalistic accuracy.
+      For health/pharmaceutical content, preserve technical terms appropriately.
+      Return ONLY the translated text, no explanations.`;
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: text }
+        ],
+        max_tokens: 1000,
+        temperature: 0.3
+      });
+
+      const translatedText = completion.choices[0]?.message?.content || text;
+
+      res.json({ translatedText });
+    } catch (error) {
+      console.error("Translation error:", error);
+      res.status(500).json({ 
+        message: "Translation failed", 
+        translatedText: req.body.text // Fallback to original text
+      });
     }
   });
 

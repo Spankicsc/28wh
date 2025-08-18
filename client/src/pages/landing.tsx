@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import CommercialBanner from "@/components/ui/commercial-banner";
@@ -11,6 +11,7 @@ import { ImageIcon } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CategorySelector } from "@/components/CategorySelector";
 import { formatTimeAgo } from "@/lib/translations";
+import { translateArticle } from "@/lib/contentTranslation";
 
 // Función para limpiar texto markdown del summary
 function cleanMarkdownText(text: string): string {
@@ -47,17 +48,42 @@ function ArticleImage({ src, alt, className }: { src?: string | null; alt: strin
 }
 
 export default function Landing() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [translatedArticles, setTranslatedArticles] = useState<Article[]>([]);
   
   // Show landing page without authentication checks for now
   const { data: articles, isLoading: articlesLoading } = useQuery<Article[]>({
     queryKey: ["/api/articles"],
   });
 
-  // Filtrar artículos por categoría y término de búsqueda
-  const filteredArticles = articles?.filter(article => {
+  // Efecto para traducir artículos cuando cambia el idioma
+  useEffect(() => {
+    if (articles && articles.length > 0) {
+      if (language === 'es') {
+        setTranslatedArticles(articles);
+      } else {
+        // Traducir artículos a otros idiomas
+        const translateAllArticles = async () => {
+          try {
+            const translated = await Promise.all(
+              articles.map(article => translateArticle(article, language))
+            );
+            setTranslatedArticles(translated);
+          } catch (error) {
+            console.warn('Failed to translate articles:', error);
+            setTranslatedArticles(articles); // Fallback a originales
+          }
+        };
+        translateAllArticles();
+      }
+    }
+  }, [articles, language]);
+
+  // Filtrar artículos traducidos por categoría y término de búsqueda
+  const articlesToUse = translatedArticles.length > 0 ? translatedArticles : (articles || []);
+  const filteredArticles = articlesToUse?.filter(article => {
     const matchesCategory = !selectedCategory || article.category === selectedCategory;
     const matchesSearch = !searchTerm || 
       article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -208,7 +234,7 @@ export default function Landing() {
           ) : filteredArticles && filteredArticles.length > 0 ? (
             <>
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {(articles || []).slice(1, 7).map((article) => (
+                {articlesToUse.slice(1, 7).map((article) => (
                   <ArticleCard key={article.id} article={article} />
                 ))}
               </div>
