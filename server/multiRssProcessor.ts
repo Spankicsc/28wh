@@ -1,5 +1,7 @@
 import { rssConfig, getCategoryForFeed, getSourceMappingForNewFeeds } from "./rssConfig";
 import { nanoid } from "nanoid";
+import { cacheService } from './cacheService';
+import { imageAnalyzer } from './imageAnalyzer';
 
 interface ParsedRSSItem {
   title: string;
@@ -312,6 +314,15 @@ export class MultiRSSProcessor {
   async fetchAllFeeds(): Promise<ParsedRSSItem[]> {
     console.log(`Starting to fetch ${rssConfig.feeds.length} RSS feeds...`);
     
+    const cacheKey = 'comprehensive_rss_feeds';
+    
+    // Try to get from cache first (5 minute TTL)
+    const cachedResult = cacheService.get<ParsedRSSItem[]>(cacheKey);
+    if (cachedResult) {
+      console.log('Using cached RSS feed data');
+      return cachedResult;
+    }
+    
     const allItems: ParsedRSSItem[] = [];
     const batchSize = 5; // Process feeds in batches to avoid overwhelming servers
     
@@ -337,6 +348,22 @@ export class MultiRSSProcessor {
       }
     }
 
+    // Enhanced image analysis for each item
+    console.log('Analyzing images for improved quality...');
+    for (const item of allItems) {
+      if (item.imageUrl) {
+        try {
+          // Try to improve image URL using intelligent analysis
+          const betterImage = await this.improveImageUrl(item.imageUrl, item.url, item.title);
+          if (betterImage) {
+            item.imageUrl = betterImage;
+          }
+        } catch (error) {
+          console.log(`Image analysis failed for ${item.title}:`, error);
+        }
+      }
+    }
+
     // Remove duplicates based on title similarity
     const uniqueItems = this.removeDuplicates(allItems);
     
@@ -347,7 +374,35 @@ export class MultiRSSProcessor {
 
     console.log(`Fetched ${allItems.length} total articles, ${uniqueItems.length} unique articles from ${rssConfig.feeds.length} feeds`);
     
-    return uniqueItems.slice(0, 50); // Limit to 50 most recent articles
+    const finalItems = uniqueItems.slice(0, 50); // Limit to 50 most recent articles
+    
+    // Cache the result for 5 minutes
+    cacheService.set(cacheKey, finalItems, 5 * 60 * 1000);
+    
+    return finalItems;
+  }
+
+  private async improveImageUrl(currentImageUrl: string, articleUrl: string, articleTitle: string): Promise<string | null> {
+    try {
+      // Fetch the article page to analyze images
+      const response = await fetch(articleUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; NewsAggregator/1.0)'
+        }
+      });
+      
+      if (!response.ok) {
+        return null;
+      }
+      
+      const htmlContent = await response.text();
+      const bestImage = await imageAnalyzer.getBestImage(htmlContent, articleTitle, articleUrl);
+      
+      return bestImage || currentImageUrl;
+    } catch (error) {
+      console.log('Failed to improve image URL:', error);
+      return null;
+    }
   }
 
   // Remove duplicate articles based on title similarity

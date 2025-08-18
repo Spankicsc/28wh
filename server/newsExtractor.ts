@@ -3,6 +3,7 @@ import { nanoid } from "nanoid";
 import { ObjectStorageService } from "./objectStorage";
 import OpenAI from "openai";
 import { MultiRSSProcessor } from "./multiRssProcessor";
+import { imageAnalyzer } from './imageAnalyzer';
 
 interface RSSFeedItem {
   title: string;

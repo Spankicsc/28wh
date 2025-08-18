@@ -7,6 +7,9 @@ import { insertArticleSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService } from "./objectStorage";
 import { nanoid } from "nanoid";
+import { analyticsService } from './analyticsService';
+import { taggingSystem } from './taggingSystem';
+import { monitoringService } from './monitoringService';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -1401,6 +1404,142 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error cargando noticias del RSS:', error);
       res.status(500).json({ message: "Error cargando noticias del RSS" });
+    }
+  });
+
+  // Analytics routes
+  app.get('/api/analytics/dashboard', isAuthenticated, async (req, res) => {
+    try {
+      const daysBack = parseInt(req.query.days as string) || 30;
+      const dashboard = await analyticsService.getDashboardData(daysBack);
+      res.json(dashboard);
+    } catch (error) {
+      console.error("Error fetching analytics dashboard:", error);
+      res.status(500).json({ message: "Failed to fetch analytics dashboard" });
+    }
+  });
+
+  app.get('/api/analytics/engagement-trends', isAuthenticated, async (req, res) => {
+    try {
+      const daysBack = parseInt(req.query.days as string) || 7;
+      const trends = await analyticsService.getEngagementTrends(daysBack);
+      res.json(trends);
+    } catch (error) {
+      console.error("Error fetching engagement trends:", error);
+      res.status(500).json({ message: "Failed to fetch engagement trends" });
+    }
+  });
+
+  // Tagging system routes
+  app.get('/api/tags', async (req, res) => {
+    try {
+      const tags = await taggingSystem.getTagStats();
+      res.json(tags);
+    } catch (error) {
+      console.error("Error fetching tags:", error);
+      res.status(500).json({ message: "Failed to fetch tags" });
+    }
+  });
+
+  app.get('/api/tags/popular', async (req, res) => {
+    try {
+      const tags = await taggingSystem.getTagsByPopularity();
+      res.json(tags);
+    } catch (error) {
+      console.error("Error fetching popular tags:", error);
+      res.status(500).json({ message: "Failed to fetch popular tags" });
+    }
+  });
+
+  app.get('/api/tags/category/:category', async (req, res) => {
+    try {
+      const { category } = req.params;
+      const tags = await taggingSystem.getTagsForCategory(category);
+      res.json(tags);
+    } catch (error) {
+      console.error("Error fetching tags for category:", error);
+      res.status(500).json({ message: "Failed to fetch tags for category" });
+    }
+  });
+
+  app.post('/api/articles/auto-tag/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const article = await storage.getArticle(id);
+      
+      if (!article) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+
+      const suggestedTags = await taggingSystem.autoTagArticle(
+        article.id, 
+        article.title, 
+        article.content, 
+        article.category
+      );
+      
+      res.json({ 
+        articleId: id,
+        suggestedTags,
+        tagNames: suggestedTags.map(tagId => {
+          const tag = taggingSystem.getAllTags().find(t => t.id === tagId);
+          return tag ? tag.name : tagId;
+        })
+      });
+    } catch (error) {
+      console.error("Error auto-tagging article:", error);
+      res.status(500).json({ message: "Failed to auto-tag article" });
+    }
+  });
+
+  app.post('/api/articles/search-by-tags', async (req, res) => {
+    try {
+      const { tagIds } = req.body;
+      
+      if (!tagIds || !Array.isArray(tagIds)) {
+        return res.status(400).json({ message: "Tag IDs array is required" });
+      }
+
+      const articles = await taggingSystem.searchArticlesByTags(tagIds);
+      res.json(articles);
+    } catch (error) {
+      console.error("Error searching articles by tags:", error);
+      res.status(500).json({ message: "Failed to search articles by tags" });
+    }
+  });
+
+  // Monitoring routes
+  app.get('/api/monitoring/status', isAuthenticated, async (req, res) => {
+    try {
+      const stats = monitoringService.getMonitoringStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching monitoring status:", error);
+      res.status(500).json({ message: "Failed to fetch monitoring status" });
+    }
+  });
+
+  app.get('/api/monitoring/failed-sources', isAuthenticated, async (req, res) => {
+    try {
+      const failedSources = monitoringService.getFailedSources();
+      res.json(failedSources);
+    } catch (error) {
+      console.error("Error fetching failed sources:", error);
+      res.status(500).json({ message: "Failed to fetch failed sources" });
+    }
+  });
+
+  app.post('/api/monitoring/check-sources', isAuthenticated, async (req, res) => {
+    try {
+      await monitoringService.monitorAllSources();
+      const stats = monitoringService.getMonitoringStats();
+      res.json({ 
+        message: "Source monitoring completed",
+        stats 
+      });
+    } catch (error) {
+      console.error("Error checking sources:", error);
+      res.status(500).json({ message: "Failed to check sources" });
     }
   });
 

@@ -73,6 +73,50 @@ The application uses three main tables:
 - Automatic homepage reordering with pinned articles in designated positions
 - Database schema includes pinnedPosition field for flexible positioning
 
+**NEW: Intelligent Image Analysis System**:
+- DOM-based image analysis for identifying main article images
+- Distinguishes between decorative and relevant images
+- Scores images based on size, position, alt text, and context
+- Automatic image URL improvement using content analysis
+- Metadata extraction from URLs and HTML structure
+- Integrated with RSS processing for better image selection
+
+**NEW: Analytics Dashboard**:
+- Comprehensive metrics tracking for articles, views, likes, and engagement
+- Category performance analysis with visual charts
+- Source performance monitoring
+- Time-series engagement trends
+- Top-performing articles ranking
+- Real-time dashboard with 5-minute refresh intervals
+- API endpoints: `/api/analytics/dashboard`, `/api/analytics/engagement-trends`
+
+**NEW: Intelligent Tagging System**:
+- 10 predefined content tags with intelligent auto-assignment
+- Keyword-based tagging rules for automatic categorization
+- Tag popularity tracking and statistics
+- Category-specific tag suggestions
+- Article search by tag combinations
+- Auto-tagging API with content analysis
+- Visual tag management interface with color coding
+- API endpoints: `/api/tags/*`, `/api/articles/auto-tag/*`, `/api/articles/search-by-tags`
+
+**NEW: System Monitoring Service**:
+- Real-time RSS source health monitoring
+- Automatic source availability checks every 30 minutes
+- Failed source detection and alerting
+- Response time tracking and performance metrics
+- System health status (healthy/degraded/critical)
+- Backup source strategies for failed feeds
+- Cache service monitoring and statistics
+- API endpoints: `/api/monitoring/*`
+
+**NEW: Intelligent Cache System**:
+- 5-minute TTL cache for RSS feed processing
+- Automatic cache invalidation and cleanup
+- Cache statistics and performance monitoring
+- Configurable cache durations per service
+- Memory-based caching with expiration handling
+
 **Enhanced Admin Interface**:
 - Side-by-side comparison: GPT Search vs RSS Feed vs Comprehensive RSS
 - Purple-themed GPT search button with loading states
@@ -80,6 +124,7 @@ The application uses three main tables:
 - Informational card explaining all three extraction methods
 - Pin/unpin buttons for strategic article positioning
 - Visual status indicators for pinned articles
+- Navigation menu linking to Analytics, Tags, and Monitoring dashboards
 - Improved user experience with clear recommendations
 
 ### Current Content

@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw, Trash2, Plus, ImageIcon, Pin, PinOff } from "lucide-react";
+import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw, Trash2, Plus, ImageIcon, Pin, PinOff, BarChart3, Tag, Monitor } from "lucide-react";
+import { Link } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -564,6 +565,32 @@ export default function Admin() {
   return (
     <div className="min-h-screen bg-magazine-gray-50">
       <Header />
+      
+      {/* Navigation Menu */}
+      <div className="bg-white border-b border-gray-200 shadow-sm">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex flex-wrap gap-4">
+            <Link href="/analytics">
+              <Button variant="outline" className="flex items-center gap-2 hover:bg-blue-50 hover:border-blue-300">
+                <BarChart3 className="h-4 w-4" />
+                Analytics Dashboard
+              </Button>
+            </Link>
+            <Link href="/tags">
+              <Button variant="outline" className="flex items-center gap-2 hover:bg-green-50 hover:border-green-300">
+                <Tag className="h-4 w-4" />
+                Sistema de Etiquetas
+              </Button>
+            </Link>
+            <Link href="/monitoring">
+              <Button variant="outline" className="flex items-center gap-2 hover:bg-orange-50 hover:border-orange-300">
+                <Monitor className="h-4 w-4" />
+                Monitoreo del Sistema
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
       
       <div className="container mx-auto px-4 py-8">
         <div className="text-center mb-8">
