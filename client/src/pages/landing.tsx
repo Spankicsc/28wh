@@ -53,6 +53,7 @@ export default function Landing() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [translatedArticles, setTranslatedArticles] = useState<Article[]>([]);
+  const [displayedArticlesCount, setDisplayedArticlesCount] = useState(6); // Mostrar 6 artículos inicialmente (slice 1-7)
   
   // Show landing page without authentication checks for now
   const { data: articles, isLoading: articlesLoading } = useQuery<Article[]>({
@@ -81,6 +82,11 @@ export default function Landing() {
       }
     }
   }, [articles, language]);
+
+  // Resetear contador de artículos cuando cambia la categoría
+  useEffect(() => {
+    setDisplayedArticlesCount(6);
+  }, [selectedCategory]);
 
   // Filtrar artículos traducidos por categoría y término de búsqueda
   const articlesToUse = translatedArticles.length > 0 ? translatedArticles : (articles || []);
@@ -235,19 +241,21 @@ export default function Landing() {
           ) : filteredArticles && filteredArticles.length > 0 ? (
             <>
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredArticles.slice(1, 7).map((article) => (
+                {filteredArticles.slice(1, 1 + displayedArticlesCount).map((article) => (
                   <ArticleCard key={article.id} article={article} />
                 ))}
               </div>
-              <div className="text-center mt-8">
-                <Button 
-                  onClick={() => window.location.href = "/api/login"}
-                  className="magazine-gradient text-white px-6 py-2 text-base font-medium hover:shadow-lg transition-all"
-                  data-testid="button-login-articles"
-                >
-                  {t.view_all_articles}
-                </Button>
-              </div>
+              {filteredArticles.length > 1 + displayedArticlesCount && (
+                <div className="text-center mt-8">
+                  <Button 
+                    onClick={() => setDisplayedArticlesCount(prev => prev + 3)}
+                    className="magazine-gradient text-white px-6 py-2 text-base font-medium hover:shadow-lg transition-all"
+                    data-testid="button-load-more-articles"
+                  >
+                    Cargar más artículos
+                  </Button>
+                </div>
+              )}
             </>
           ) : (
             <div className="text-center py-16">
