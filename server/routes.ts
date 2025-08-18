@@ -221,6 +221,124 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Toggle article hero pin status (NEW: Hero Pin Feature)
+  app.patch('/api/admin/articles/:id/toggle-hero-pin', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const article = await storage.getArticle(id);
+      
+      if (!article) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+      
+      if (!article.published) {
+        return res.status(400).json({ message: "Only published articles can be pinned as hero" });
+      }
+      
+      // If article is already hero pinned, unpin it. Otherwise, pin it.
+      const updatedArticle = await storage.toggleHeroPin(id);
+      
+      res.json({
+        message: updatedArticle.heroPin ? "Article pinned as hero" : "Article unpinned from hero",
+        article: updatedArticle
+      });
+    } catch (error) {
+      console.error("Error toggling hero pin status:", error);
+      res.status(500).json({ message: "Failed to toggle hero pin status" });
+    }
+  });
+
+  // Pin article to 4th position
+  app.patch('/api/admin/articles/:id/pin', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const article = await storage.getArticle(id);
+      
+      if (!article) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+      
+      if (!article.published) {
+        return res.status(400).json({ message: "Only published articles can be pinned" });
+      }
+      
+      const updatedArticle = await storage.pinArticle(id, 4);
+      
+      res.json({
+        message: "Article pinned to 4th position",
+        article: updatedArticle
+      });
+    } catch (error) {
+      console.error("Error pinning article:", error);
+      res.status(500).json({ message: "Failed to pin article" });
+    }
+  });
+
+  // Unpin article from 4th position
+  app.patch('/api/admin/articles/:id/unpin', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const article = await storage.getArticle(id);
+      
+      if (!article) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+      
+      const updatedArticle = await storage.unpinArticle(id);
+      
+      res.json({
+        message: "Article unpinned",
+        article: updatedArticle
+      });
+    } catch (error) {
+      console.error("Error unpinning article:", error);
+      res.status(500).json({ message: "Failed to unpin article" });
+    }
+  });
+
+  // Create manual article (NEW: Manual Article Creation)
+  app.post('/api/admin/articles/manual', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { title, summary, content, category, imageUrl } = req.body;
+
+      // Validate required fields
+      if (!title || !summary || !content || !category) {
+        return res.status(400).json({ 
+          message: "Title, summary, content, and category are required" 
+        });
+      }
+
+      // Create manual article data
+      const articleData = {
+        title: title.trim(),
+        summary: summary.trim(),
+        content: content.trim(),
+        category: category.trim(),
+        imageUrl: imageUrl?.trim() || '/placeholder-image.jpg',
+        authorId: userId,
+        published: false, // Manual articles start as drafts
+        sourceUrl: null,
+        mediaName: 'Editor Manual',
+        views: 0,
+        likes: 0
+      };
+
+      const article = await storage.createArticle(articleData as any);
+      
+      res.status(201).json({
+        message: "Manual article created successfully",
+        article: article
+      });
+    } catch (error) {
+      console.error("Error creating manual article:", error);
+      res.status(500).json({ 
+        message: "Failed to create manual article",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
   // Publish multiple articles from admin panel
   app.patch('/api/admin/articles/bulk/publish', isAuthenticated, async (req, res) => {
     try {

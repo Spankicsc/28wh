@@ -8,7 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw, Trash2, Plus, ImageIcon, Pin, PinOff, BarChart3, Tag, Monitor } from "lucide-react";
+import { Eye, Heart, ExternalLink, Check, X, Clock, RefreshCw, Trash2, Plus, ImageIcon, Pin, PinOff, BarChart3, Tag, Monitor, ChevronDown, ChevronUp, Star, StarOff, AlertCircle } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
@@ -180,6 +182,17 @@ export default function Admin() {
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'published' | 'pending' | 'nuevos'>('all');
   const [selectedArticles, setSelectedArticles] = useState<string[]>([]);
   const [selectAll, setSelectAll] = useState(false);
+  const [showDiagnosticModules, setShowDiagnosticModules] = useState(false);
+  const [showManualArticle, setShowManualArticle] = useState(false);
+  
+  // Estados para el formulario de artículo manual
+  const [manualArticle, setManualArticle] = useState({
+    title: '',
+    summary: '',
+    content: '',
+    category: '',
+    imageUrl: ''
+  });
 
   const { data: articles, isLoading } = useQuery<Article[]>({
     queryKey: ["/api/admin/articles"],
@@ -259,6 +272,111 @@ export default function Admin() {
     },
   });
 
+  // Mutación para toggle hero pin
+  const toggleHeroPinMutation = useMutation({
+    mutationFn: async (articleId: string) => {
+      const response = await apiRequest('PATCH', `/api/admin/articles/${articleId}/toggle-hero-pin`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
+      toast({
+        title: "Éxito",
+        description: "Estado hero actualizado correctamente",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo actualizar el estado hero",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Mutación para pin de artículo
+  const pinArticleMutation = useMutation({
+    mutationFn: async (articleId: string) => {
+      const response = await apiRequest('PATCH', `/api/admin/articles/${articleId}/pin`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
+      toast({
+        title: "Éxito",
+        description: "Artículo fijado en 4ta posición",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo fijar el artículo",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Mutación para unpin de artículo
+  const unpinArticleMutation = useMutation({
+    mutationFn: async (articleId: string) => {
+      const response = await apiRequest('PATCH', `/api/admin/articles/${articleId}/unpin`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
+      toast({
+        title: "Éxito",
+        description: "Artículo desfijado correctamente",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo desfijar el artículo",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Mutación para crear artículo manual
+  const createManualArticleMutation = useMutation({
+    mutationFn: async (articleData: any) => {
+      const response = await apiRequest('POST', '/api/admin/articles/manual', {
+        body: JSON.stringify(articleData),
+      });
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
+      
+      // Reset form and hide it
+      setManualArticle({
+        title: '',
+        summary: '',
+        content: '',
+        category: '',
+        imageUrl: ''
+      });
+      setShowManualArticle(false);
+      
+      toast({
+        title: "Artículo creado",
+        description: "El artículo manual se ha creado como borrador",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo crear el artículo manual",
+        variant: "destructive",
+      });
+    },
+  });
+
   const comprehensiveRssMutation = useMutation({
     mutationFn: async () => {
       const response = await apiRequest('POST', '/api/extract-comprehensive-rss');
@@ -282,51 +400,9 @@ export default function Admin() {
     },
   });
 
-  const pinArticleMutation = useMutation({
-    mutationFn: async (articleId: string) => {
-      const response = await apiRequest('PATCH', `/api/admin/articles/${articleId}/pin`, { position: 4 });
-      return response.json();
-    },
-    onSuccess: (data: any) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
-      toast({
-        title: "¡Artículo pineado!",
-        description: data.message || "El artículo ha sido pineado en la cuarta posición",
-      });
-    },
-    onError: (error) => {
-      console.error('Error pineando artículo:', error);
-      toast({
-        title: "Error al pinear",
-        description: "No se pudo pinear el artículo. Inténtalo de nuevo.",
-        variant: "destructive",
-      });
-    },
-  });
 
-  const unpinArticleMutation = useMutation({
-    mutationFn: async (articleId: string) => {
-      const response = await apiRequest('PATCH', `/api/admin/articles/${articleId}/unpin`);
-      return response.json();
-    },
-    onSuccess: (data: any) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/articles"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
-      toast({
-        title: "Artículo despineado",
-        description: data.message || "El artículo ya no está pineado",
-      });
-    },
-    onError: (error) => {
-      console.error('Error despineando artículo:', error);
-      toast({
-        title: "Error al despinear",
-        description: "No se pudo despinear el artículo. Inténtalo de nuevo.",
-        variant: "destructive",
-      });
-    },
-  });
+
+
 
   const deleteArticleMutation = useMutation({
     mutationFn: async (articleId: string) => {
@@ -349,6 +425,10 @@ export default function Admin() {
       });
     },
   });
+
+
+
+
 
   const webUrlMutation = useMutation({
     mutationFn: async (url: string) => {
@@ -642,154 +722,349 @@ export default function Admin() {
           </div>
         ) : articles && articles.length > 0 ? (
           <div className="space-y-6">
-            {/* Información sobre métodos de extracción de noticias */}
-            <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200 shadow-lg">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-blue-700">
-                  <Plus className="w-5 h-5" />
-                  🚀 Nuevo: Sistema Comprensivo de RSS + GPT
-                </CardTitle>
-                <CardDescription className="text-blue-600">
-                  Tres métodos especializados para obtener noticias de alta calidad sobre mujeres en la industria
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="grid md:grid-cols-3 gap-4 text-sm">
-                  <div className="space-y-2">
-                    <h4 className="font-semibold text-blue-700">🌐 RSS Comprensivo (Nuevo)</h4>
-                    <ul className="space-y-1 text-blue-600">
-                      <li>• 27 feeds especializados en 6 categorías</li>
-                      <li>• WHO, PAHO, Gobierno México, ONU Mujeres</li>
-                      <li>• FiercePharma, Roche, Sanofi, Nature</li>
-                      <li>• Instituciones + Industria + Ciencia</li>
-                      <li>• Procesamiento inteligente por categorías</li>
-                    </ul>
-                  </div>
-                  <div className="space-y-2">
-                    <h4 className="font-semibold text-purple-700">✨ Búsqueda GPT</h4>
-                    <ul className="space-y-1 text-purple-600">
-                      <li>• Busca noticias sobre mujeres líderes</li>
-                      <li>• Enfoque en México y Latinoamérica</li>
-                      <li>• Verifica credibilidad de fuentes</li>
-                      <li>• Traduce contenido inglés a español</li>
-                      <li>• Encuentra ~15 noticias relevantes</li>
-                    </ul>
-                  </div>
-                  <div className="space-y-2">
-                    <h4 className="font-semibold text-gray-700">📡 RSS Legacy</h4>
-                    <ul className="space-y-1 text-gray-600">
-                      <li>• Feed tradicional único</li>
-                      <li>• Contenido general de salud</li>
-                      <li>• Fuentes mexicanas establecidas</li>
-                      <li>• Procesamiento automático básico</li>
-                      <li>• Para respaldo y comparación</li>
-                    </ul>
-                  </div>
-                </div>
-                <div className="bg-blue-100 p-3 rounded-lg text-sm text-blue-700">
-                  <strong>Recomendación:</strong> Usa "RSS Comprensivo" para obtener una amplia cobertura de fuentes institucionales y de industria. Complementa con "Búsqueda GPT" para encontrar noticias específicas sobre liderazgo femenino ejecutivo.
-                </div>
-              </CardContent>
-            </Card>
+            {/* Módulos Informativos Colapsables */}
+            <Collapsible open={showDiagnosticModules} onOpenChange={setShowDiagnosticModules}>
+              <CollapsibleTrigger asChild>
+                <Card className="cursor-pointer border-gray-200 hover:border-gray-300 shadow-lg">
+                  <CardHeader>
+                    <CardTitle className="text-lg font-semibold flex items-center justify-between text-gray-700">
+                      <div className="flex items-center">
+                        <AlertCircle className="w-5 h-5 mr-2" />
+                        Información de Módulos (GPT, Extracción URL, Diagnóstico)
+                      </div>
+                      {showDiagnosticModules ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+                    </CardTitle>
+                    <CardDescription>
+                      {showDiagnosticModules ? 'Haz clic para ocultar' : 'Haz clic para ver información detallada'}
+                    </CardDescription>
+                  </CardHeader>
+                </Card>
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <div className="mt-4 space-y-6">
+                  {/* Información sobre métodos de extracción de noticias */}
+                  <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2 text-blue-700">
+                        <Plus className="w-5 h-5" />
+                        Sistema de Extracción GPT + RSS
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="grid md:grid-cols-3 gap-4 text-sm">
+                        <div className="space-y-2">
+                          <h4 className="font-semibold text-blue-700">🌐 RSS Comprensivo</h4>
+                          <ul className="space-y-1 text-blue-600">
+                            <li>• 27 feeds especializados</li>
+                            <li>• WHO, PAHO, Gobierno México</li>
+                            <li>• FiercePharma, Roche, Sanofi</li>
+                            <li>• Categorización automática</li>
+                          </ul>
+                        </div>
+                        <div className="space-y-2">
+                          <h4 className="font-semibold text-purple-700">✨ Búsqueda GPT</h4>
+                          <ul className="space-y-1 text-purple-600">
+                            <li>• Noticias sobre mujeres líderes</li>
+                            <li>• Enfoque México/Latinoamérica</li>
+                            <li>• Verificación de credibilidad</li>
+                            <li>• Traducción automática</li>
+                          </ul>
+                        </div>
+                        <div className="space-y-2">
+                          <h4 className="font-semibold text-gray-700">📡 Extracción URL</h4>
+                          <ul className="space-y-1 text-gray-600">
+                            <li>• Cualquier página web</li>
+                            <li>• Extracción automática</li>
+                            <li>• Convierte a artículo</li>
+                            <li>• Borrador editable</li>
+                          </ul>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
 
-            {/* Formulario extracción de URL Web */}
-            <Card className="bg-white shadow-lg">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-primary" />
-                  Extraer Contenido de URL
-                </CardTitle>
-                <CardDescription>
-                  Ingresa la URL de cualquier página web para extraer automáticamente su contenido y convertirlo en un artículo borrador
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleWebUrlSubmit} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="web-url">URL de la página web</Label>
-                    <Input
-                      id="web-url"
-                      type="url"
-                      placeholder="https://ejemplo.com/articulo"
-                      value={webUrl}
-                      onChange={(e) => setWebUrl(e.target.value)}
-                      className="w-full"
-                      data-testid="input-web-url"
-                    />
-                    <p className="text-sm text-muted-foreground">
-                      Ejemplo: https://www.eluniversal.com.mx/noticias/articulo-de-ejemplo
-                    </p>
-                  </div>
+                  {/* Formulario extracción de URL Web */}
+                  <Card className="bg-white">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Plus className="w-5 h-5 text-primary" />
+                        Extraer Contenido de URL
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <form onSubmit={handleWebUrlSubmit} className="space-y-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="web-url">URL de la página web</Label>
+                          <Input
+                            id="web-url"
+                            type="url"
+                            placeholder="https://ejemplo.com/articulo"
+                            value={webUrl}
+                            onChange={(e) => setWebUrl(e.target.value)}
+                            className="w-full"
+                            data-testid="input-web-url"
+                          />
+                        </div>
+                        <Button
+                          type="submit"
+                          disabled={webUrlMutation.isPending || !webUrl.trim()}
+                          className="magazine-gradient text-white"
+                          data-testid="button-extract-web-url"
+                        >
+                          {webUrlMutation.isPending ? (
+                            <>
+                              <Clock className="w-4 h-4 mr-2 animate-spin" />
+                              Extrayendo...
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="w-4 h-4 mr-2" />
+                              Extraer Artículo
+                            </>
+                          )}
+                        </Button>
+                      </form>
+                    </CardContent>
+                  </Card>
+
+                  {/* Sistema de Diagnóstico */}
+                  <Card className="bg-red-50 border-red-200">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2 text-red-700">
+                        🔧 Sistema de Diagnóstico
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid md:grid-cols-3 gap-4">
+                        <DiagnosticButton
+                          title="Diagnóstico Completo"
+                          description="Verifica APIs y base de datos"
+                          endpoint="/api/debug/system-check"
+                          method="GET"
+                          color="blue"
+                        />
+                        <DiagnosticButton
+                          title="Test GPT"
+                          description="Prueba sistema GPT"
+                          endpoint="/api/debug/test-gpt-search"
+                          method="POST"
+                          color="purple"
+                          requiresAuth
+                        />
+                        <DiagnosticButton
+                          title="Test Performance"
+                          description="Mide rendimiento"
+                          endpoint="/api/debug/performance-comparison"
+                          method="POST"
+                          color="green"
+                          requiresAuth
+                        />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+
+            {/* Extracción de Contenido y Creación Manual */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* GPT Search */}
+              <Card className="border-purple-200 shadow-lg">
+                <CardHeader>
+                  <CardTitle className="text-lg font-semibold flex items-center text-purple-700">
+                    <Plus className="w-5 h-5 mr-2" />
+                    Búsqueda GPT
+                  </CardTitle>
+                  <CardDescription>
+                    Busca noticias con inteligencia artificial
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
                   <Button
-                    type="submit"
-                    disabled={webUrlMutation.isPending || !webUrl.trim()}
-                    className="magazine-gradient text-white"
-                    data-testid="button-extract-web-url"
+                    onClick={() => gptSearchMutation.mutate()}
+                    disabled={gptSearchMutation.isPending}
+                    className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+                    data-testid="button-gpt-search"
                   >
-                    {webUrlMutation.isPending ? (
+                    {gptSearchMutation.isPending ? (
                       <>
-                        <Clock className="w-4 h-4 mr-2 animate-spin" />
-                        Extrayendo contenido...
+                        <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                        Buscando...
                       </>
                     ) : (
                       <>
                         <Plus className="w-4 h-4 mr-2" />
-                        Extraer Artículo
+                        Buscar con GPT
                       </>
                     )}
                   </Button>
-                </form>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
 
-            {/* Sistema de Diagnóstico para Production Debugging */}
-            <Card className="bg-red-50 border-red-200 shadow-lg">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-red-700">
-                  🔧 Sistema de Diagnóstico - Production Debug
-                </CardTitle>
-                <CardDescription className="text-red-600">
-                  Herramientas para diagnosticar problemas en el deployment de producción
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid md:grid-cols-3 gap-4 mb-4">
-                  <DiagnosticButton
-                    title="Diagnóstico Completo"
-                    description="Verifica conectividad, APIs y base de datos"
-                    endpoint="/api/debug/system-check"
-                    method="GET"
-                    color="blue"
-                  />
-                  <DiagnosticButton
-                    title="Test GPT Search"
-                    description="Prueba específica del sistema GPT"
-                    endpoint="/api/debug/test-gpt-search"
-                    method="POST"
-                    color="purple"
-                    requiresAuth
-                  />
-                  <DiagnosticButton
-                    title="Test Performance"
-                    description="Compara rendimiento vs producción"
-                    endpoint="/api/debug/performance-comparison"
-                    method="POST"
-                    color="green"
-                    requiresAuth
-                  />
-                </div>
-                <div className="bg-yellow-100 p-3 rounded-lg text-sm text-yellow-700">
-                  <strong>📋 Diagnóstico del Problema de Producción:</strong>
-                  <div className="mt-2 space-y-1">
-                    <div><strong>Problema identificado:</strong> Menor cantidad de artículos en producción (desarrollo: 193, producción: mucho menos)</div>
-                    <div><strong>1. Test Performance:</strong> Ejecuta "Test Performance" aqui para medir RSS y GPT</div>
-                    <div><strong>2. En producción:</strong> Ejecuta <code className="bg-yellow-200 px-1 rounded">/api/debug/performance-comparison</code></div>
-                    <div><strong>3. Compara tiempos:</strong> RSS y GPT pueden tener timeouts en producción</div>
-                    <div><strong>4. Posibles causas:</strong> Timeouts más cortos, rate limiting, menos memoria/CPU</div>
+              {/* Comprehensive RSS */}
+              <Card className="border-blue-200 shadow-lg">
+                <CardHeader>
+                  <CardTitle className="text-lg font-semibold flex items-center text-blue-700">
+                    <Plus className="w-5 h-5 mr-2" />
+                    RSS Comprensivo
+                  </CardTitle>
+                  <CardDescription>
+                    Extrae de 27 feeds especializados
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button
+                    onClick={() => comprehensiveRssMutation.mutate()}
+                    disabled={comprehensiveRssMutation.isPending}
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                    data-testid="button-comprehensive-rss"
+                  >
+                    {comprehensiveRssMutation.isPending ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                        Procesando...
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Extraer RSS
+                      </>
+                    )}
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Crear Artículo Manual */}
+              <Card className="border-green-200 shadow-lg">
+                <CardHeader>
+                  <CardTitle className="text-lg font-semibold flex items-center text-green-700">
+                    <Plus className="w-5 h-5 mr-2" />
+                    Crear Manual
+                  </CardTitle>
+                  <CardDescription>
+                    Crea un artículo personalizado
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button
+                    onClick={() => setShowManualArticle(!showManualArticle)}
+                    className="w-full bg-green-600 hover:bg-green-700 text-white"
+                    data-testid="button-manual-article"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    {showManualArticle ? 'Cancelar' : 'Crear Artículo'}
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Formulario de Artículo Manual */}
+            {showManualArticle && (
+              <Card className="border-green-200 shadow-lg">
+                <CardHeader>
+                  <CardTitle className="text-lg font-semibold text-green-700">
+                    Crear Artículo Manual
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="manual-title">Título</Label>
+                        <Input
+                          id="manual-title"
+                          value={manualArticle.title}
+                          onChange={(e) => setManualArticle({ ...manualArticle, title: e.target.value })}
+                          placeholder="Título del artículo"
+                          data-testid="input-manual-title"
+                        />
+                      </div>
+                      
+                      <div>
+                        <Label htmlFor="manual-category">Categoría</Label>
+                        <Select value={manualArticle.category} onValueChange={(value) => setManualArticle({ ...manualArticle, category: value })}>
+                          <SelectTrigger data-testid="select-manual-category">
+                            <SelectValue placeholder="Selecciona una categoría" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Salud">Salud</SelectItem>
+                            <SelectItem value="Empoderamento">Empoderamento</SelectItem>
+                            <SelectItem value="Ciencia">Ciencia</SelectItem>
+                            <SelectItem value="Regulación">Regulación</SelectItem>
+                            <SelectItem value="Industria">Industria</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="manual-image">URL de Imagen</Label>
+                        <Input
+                          id="manual-image"
+                          value={manualArticle.imageUrl}
+                          onChange={(e) => setManualArticle({ ...manualArticle, imageUrl: e.target.value })}
+                          placeholder="https://ejemplo.com/imagen.jpg"
+                          data-testid="input-manual-image"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="manual-summary">Subtítulo/Resumen</Label>
+                        <Textarea
+                          id="manual-summary"
+                          value={manualArticle.summary}
+                          onChange={(e) => setManualArticle({ ...manualArticle, summary: e.target.value })}
+                          placeholder="Resumen o subtítulo del artículo"
+                          className="h-20"
+                          data-testid="textarea-manual-summary"
+                        />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="manual-content">Contenido</Label>
+                        <Textarea
+                          id="manual-content"
+                          value={manualArticle.content}
+                          onChange={(e) => setManualArticle({ ...manualArticle, content: e.target.value })}
+                          placeholder="Contenido completo del artículo"
+                          className="h-32"
+                          data-testid="textarea-manual-content"
+                        />
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+
+                  <div className="flex justify-end mt-4 space-x-2">
+                    <Button
+                      onClick={() => setShowManualArticle(false)}
+                      variant="outline"
+                      data-testid="button-cancel-manual"
+                    >
+                      Cancelar
+                    </Button>
+                    <Button
+                      onClick={() => createManualArticleMutation.mutate(manualArticle)}
+                      disabled={createManualArticleMutation.isPending || !manualArticle.title || !manualArticle.content || !manualArticle.category}
+                      className="bg-green-600 hover:bg-green-700 text-white"
+                      data-testid="button-create-manual"
+                    >
+                      {createManualArticleMutation.isPending ? (
+                        <>
+                          <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                          Creando...
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="w-4 h-4 mr-2" />
+                          Crear Artículo
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
             <div className="flex flex-col lg:flex-row gap-4 mb-6">
               {/* Filtros de estadísticas (botones) */}
@@ -1087,6 +1362,12 @@ export default function Admin() {
                         }`}>
                           {article.published ? 'Publicado' : 'Borrador'}
                         </span>
+                        {article.heroPin && (
+                          <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1">
+                            <Star className="w-3 h-3" />
+                            Hero
+                          </span>
+                        )}
                         {article.pinnedPosition === 4 && (
                           <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1">
                             <Pin className="w-3 h-3" />
@@ -1162,35 +1443,64 @@ export default function Admin() {
                       )}
                     </Button>
 
-                    {/* Botón de Pin - Solo para artículos publicados */}
+                    {/* Botones de Pin - Solo para artículos publicados */}
                     {article.published && (
-                      <Button
-                        onClick={() => article.pinnedPosition === 4 
-                          ? unpinArticleMutation.mutate(article.id)
-                          : pinArticleMutation.mutate(article.id)
-                        }
-                        disabled={pinArticleMutation.isPending || unpinArticleMutation.isPending}
-                        className={`${
-                          article.pinnedPosition === 4
-                            ? 'bg-yellow-500 hover:bg-yellow-600 text-white' 
-                            : 'bg-gray-500 hover:bg-gray-600 text-white'
-                        } px-4 py-2 text-sm transition-colors`}
-                        data-testid={`button-pin-${article.id}`}
-                      >
-                        {(pinArticleMutation.isPending || unpinArticleMutation.isPending) ? (
-                          <Clock className="w-4 h-4 animate-spin" />
-                        ) : article.pinnedPosition === 4 ? (
-                          <>
-                            <PinOff className="w-4 h-4 mr-1" />
-                            Quitar Pin
-                          </>
-                        ) : (
-                          <>
-                            <Pin className="w-4 h-4 mr-1" />
-                            Pin 4ta pos
-                          </>
-                        )}
-                      </Button>
+                      <>
+                        {/* Pin Hero (primera posición) */}
+                        <Button
+                          onClick={() => toggleHeroPinMutation.mutate(article.id)}
+                          disabled={toggleHeroPinMutation.isPending}
+                          className={`${
+                            article.heroPin
+                              ? 'bg-red-500 hover:bg-red-600 text-white' 
+                              : 'bg-gray-400 hover:bg-gray-500 text-white'
+                          } px-4 py-2 text-sm transition-colors`}
+                          data-testid={`button-hero-pin-${article.id}`}
+                        >
+                          {toggleHeroPinMutation.isPending ? (
+                            <Clock className="w-4 h-4 animate-spin" />
+                          ) : article.heroPin ? (
+                            <>
+                              <StarOff className="w-4 h-4 mr-1" />
+                              Quitar Hero
+                            </>
+                          ) : (
+                            <>
+                              <Star className="w-4 h-4 mr-1" />
+                              Pin Hero
+                            </>
+                          )}
+                        </Button>
+
+                        {/* Pin 4ta posición */}
+                        <Button
+                          onClick={() => article.pinnedPosition === 4 
+                            ? unpinArticleMutation.mutate(article.id)
+                            : pinArticleMutation.mutate(article.id)
+                          }
+                          disabled={pinArticleMutation.isPending || unpinArticleMutation.isPending}
+                          className={`${
+                            article.pinnedPosition === 4
+                              ? 'bg-yellow-500 hover:bg-yellow-600 text-white' 
+                              : 'bg-gray-500 hover:bg-gray-600 text-white'
+                          } px-4 py-2 text-sm transition-colors`}
+                          data-testid={`button-pin-${article.id}`}
+                        >
+                          {(pinArticleMutation.isPending || unpinArticleMutation.isPending) ? (
+                            <Clock className="w-4 h-4 animate-spin" />
+                          ) : article.pinnedPosition === 4 ? (
+                            <>
+                              <PinOff className="w-4 h-4 mr-1" />
+                              Quitar Pin
+                            </>
+                          ) : (
+                            <>
+                              <Pin className="w-4 h-4 mr-1" />
+                              Pin 4ta pos
+                            </>
+                          )}
+                        </Button>
+                      </>
                     )}
                     
                     <Button

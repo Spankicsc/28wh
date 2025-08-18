@@ -37,6 +37,7 @@ export interface IStorage {
   togglePublished(id: string): Promise<Article>;
   pinArticle(id: string, position: number): Promise<Article>;
   unpinArticle(id: string): Promise<Article>;
+  toggleHeroPin(id: string): Promise<Article>;
   
   // Subscriber operations
   getSubscribers(): Promise<Subscriber[]>;
@@ -292,22 +293,30 @@ export class DatabaseStorage implements IStorage {
       .where(eq(articles.published, true))
       .orderBy(desc(articles.createdAt));
 
-    // Separate pinned and unpinned articles
-    const pinnedArticles = allPublished.filter(a => a.pinnedPosition !== null).sort((a, b) => (a.pinnedPosition || 0) - (b.pinnedPosition || 0));
-    const unpinnedArticles = allPublished.filter(a => a.pinnedPosition === null);
+    // Separate hero, pinned, and regular articles
+    const heroArticle = allPublished.find(a => a.heroPin);
+    const pinnedArticles = allPublished.filter(a => a.pinnedPosition !== null && !a.heroPin).sort((a, b) => (a.pinnedPosition || 0) - (b.pinnedPosition || 0));
+    const regularArticles = allPublished.filter(a => a.pinnedPosition === null && !a.heroPin);
 
-    // Insert pinned articles at their designated positions
+    // Build result array with proper positioning
     const result: Article[] = [];
-    let unpinnedIndex = 0;
+    
+    // Hero article goes first if it exists
+    if (heroArticle) {
+      result.push(heroArticle);
+    }
+    
+    let regularIndex = 0;
 
-    for (let i = 0; i < Math.max(unpinnedArticles.length + pinnedArticles.length, 10); i++) {
+    // Fill positions, considering pinned articles at specific positions
+    for (let i = heroArticle ? 1 : 0; i < Math.max(regularArticles.length + pinnedArticles.length + (heroArticle ? 1 : 0), 10); i++) {
       const pinnedAtPosition = pinnedArticles.find(a => a.pinnedPosition === i + 1);
       
       if (pinnedAtPosition) {
         result.push(pinnedAtPosition);
-      } else if (unpinnedIndex < unpinnedArticles.length) {
-        result.push(unpinnedArticles[unpinnedIndex]);
-        unpinnedIndex++;
+      } else if (regularIndex < regularArticles.length) {
+        result.push(regularArticles[regularIndex]);
+        regularIndex++;
       }
     }
 
@@ -339,6 +348,37 @@ export class DatabaseStorage implements IStorage {
       .returning();
     
     return article;
+  }
+
+  async toggleHeroPin(id: string): Promise<Article> {
+    // First get current state of the article
+    const currentArticle = await this.getArticle(id);
+    if (!currentArticle) {
+      throw new Error('Article not found');
+    }
+
+    if (currentArticle.heroPin) {
+      // If currently hero pinned, unpin it
+      const [article] = await db
+        .update(articles)
+        .set({ heroPin: false, updatedAt: new Date() })
+        .where(eq(articles.id, id))
+        .returning();
+      return article;
+    } else {
+      // If not hero pinned, first unpin any existing hero article, then pin this one
+      await db
+        .update(articles)
+        .set({ heroPin: false, updatedAt: new Date() })
+        .where(eq(articles.heroPin, true));
+
+      const [article] = await db
+        .update(articles)
+        .set({ heroPin: true, updatedAt: new Date() })
+        .where(eq(articles.id, id))
+        .returning();
+      return article;
+    }
   }
 
   // Subscriber operations

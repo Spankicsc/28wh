@@ -48,6 +48,7 @@ export const articles = pgTable("articles", {
   authorId: varchar("author_id").notNull().references(() => users.id),
   published: boolean("published").default(false),
   pinnedPosition: integer("pinned_position"), // NULL for unpinned, 4 for fourth position
+  heroPin: boolean("hero_pin").default(false), // true for hero article (first position)
   views: integer("views").default(0),
   likes: integer("likes").default(0),
   sourceUrl: text("source_url"),
