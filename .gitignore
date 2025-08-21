@@ -1,6 +1,11 @@
-node_modules
-dist
-.DS_Store
-server/public
-vite.config.ts.*
-*.tar.gz
+﻿node_modules/
+dist/
+build/
+attached_assets/
+*.psd
+*.tif
+*.zip
+*.rar
+*.7z
+*.mp4
+*.mov

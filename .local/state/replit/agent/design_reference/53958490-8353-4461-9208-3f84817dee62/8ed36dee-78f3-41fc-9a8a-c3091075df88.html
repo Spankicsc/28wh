@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>28WH News - Digital Magazine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Open+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#E91E63',
+                        secondary: '#9C27B0',
+                        accent: '#FF6B9D',
+                        neutral: '#6C757D'
+                    },
+                    fontFamily: {
+                        'heading': ['Inter', 'sans-serif'],
+                        'body': ['Open Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 font-body">
+    <!-- @COMPONENT: Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <!-- Top Navigation Bar -->
+            <nav class="flex items-center justify-between py-4">
+                <div class="flex items-center space-x-8">
+                    <div class="text-2xl font-heading font-bold text-primary">
+                        28WH <span class="text-secondary">news</span>
+                    </div>
+                    
+                    <!-- Main Navigation -->
+                    <div class="hidden md:flex space-x-6">
+                        <a href="#" class="text-gray-700 hover:text-primary transition-colors font-medium">Inicio</a>
+                        <a href="#" class="text-gray-700 hover:text-primary transition-colors font-medium">Tendencias</a>
+                        <a href="#" class="text-gray-700 hover:text-primary transition-colors font-medium">Lifestyle</a>
+                        <a href="#" class="text-gray-700 hover:text-primary transition-colors font-medium">Belleza</a>
+                        <a href="#" class="text-gray-700 hover:text-primary transition-colors font-medium">Moda</a>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <!-- Search -->
+                    <div class="hidden lg:flex items-center bg-gray-100 rounded-full px-4 py-2">
+                        <i class="fas fa-search text-gray-400 mr-2"></i>
+                        <input type="text" placeholder="Buscar noticias..." class="bg-transparent border-none outline-none text-sm w-48" data-mock="true">
+                    </div>
+                    
+                    <!-- Login Button -->
+                    <button class="bg-gradient-to-r from-primary to-secondary text-white px-6 py-2 rounded-full font-medium hover:shadow-lg transition-all" data-event="click:showLogin">
+                        Iniciar Sesión
+                    </button>
+                    
+                    <!-- Mobile Menu Toggle -->
+                    <button class="md:hidden text-gray-600">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: CommercialBanner -->
+    <section class="bg-gradient-to-r from-pink-100 to-purple-100 py-8">
+        <div class="container mx-auto px-4">
+            <div class="bg-white rounded-2xl shadow-lg p-8 text-center">
+                <!-- Commercial banner placeholder -->
+                <div class="flex items-center justify-center h-32 bg-gradient-to-r from-accent/20 to-secondary/20 rounded-xl mb-4">
+                    <div class="text-center">
+                        <i class="fas fa-ad text-4xl text-gray-400 mb-2"></i>
+                        <p class="text-gray-500 font-medium" data-mock="true">Espacio Publicitario</p>
+                        <p class="text-sm text-gray-400" data-mock="true">Banner comercial 728x90</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: CommercialBanner -->
+
+    <!-- @COMPONENT: HeroSection -->
+    <section class="py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid lg:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h1 class="text-5xl font-heading font-bold text-gray-900 mb-6 leading-tight">
+                        Tu revista digital 
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+                            femenina
+                        </span>
+                    </h1>
+                    <p class="text-xl text-gray-600 mb-8 leading-relaxed" data-mock="true">
+                        Descubre las últimas tendencias, noticias de actualidad y contenido exclusivo para la mujer moderna.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <span class="bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium" data-mock="true">#MujerEmpoderada</span>
+                        <span class="bg-secondary/10 text-secondary px-4 py-2 rounded-full text-sm font-medium" data-mock="true">#Tendencias2024</span>
+                        <span class="bg-accent/10 text-accent px-4 py-2 rounded-full text-sm font-medium" data-mock="true">#Lifestyle</span>
+                    </div>
+                </div>
+                <div class="relative">
+                    <!-- Modern magazine aesthetic woman using laptop -->
+                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Mujer moderna leyendo noticias digitales" class="rounded-2xl shadow-2xl w-full h-auto">
+                    <div class="absolute -bottom-6 -left-6 bg-white p-6 rounded-2xl shadow-lg">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 bg-gradient-to-r from-primary to-secondary rounded-full flex items-center justify-center">
+                                <i class="fas fa-newspaper text-white"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-gray-900" data-mock="true">+50 artículos</p>
+                                <p class="text-sm text-gray-500" data-mock="true">Actualizados diariamente</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: HeroSection -->
+
+    <!-- @COMPONENT: NewsGrid -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-heading font-bold text-gray-900 mb-4">Últimas Noticias</h2>
+                <p class="text-xl text-gray-600" data-mock="true">Mantente al día con las tendencias más importantes</p>
+            </div>
+
+            <!-- Featured Article -->
+            <div class="mb-16">
+                <div class="bg-gradient-to-r from-primary/5 to-secondary/5 rounded-3xl p-8">
+                    <div class="grid lg:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <!-- Fashion magazine cover style image -->
+                            <img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Artículo destacado sobre moda femenina" class="rounded-2xl shadow-lg w-full h-auto">
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-2 mb-4">
+                                <span class="bg-primary text-white px-3 py-1 rounded-full text-xs font-medium uppercase" data-mock="true">Destacado</span>
+                                <span class="text-sm text-gray-500" data-mock="true">Hace 2 horas</span>
+                            </div>
+                            <h3 class="text-3xl font-heading font-bold text-gray-900 mb-4 leading-tight" data-mock="true">
+                                Las tendencias de moda que dominarán esta temporada
+                            </h3>
+                            <p class="text-gray-600 mb-6 leading-relaxed" data-mock="true">
+                                Descubre los colores, estilos y diseños que marcarán pauta en el mundo de la moda femenina. Una guía completa para estar siempre a la vanguardia.
+                            </p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <img src="https://pixabay.com/get/g6a3a7f519d1a66c844199a5e38a8748578866c2cc79de7f14462f6e8aa510eba995a47ab4b0c2b423e00b633149c68c2662844606ac2f5df712819844397111f_1280.jpg" alt="Autora del artículo" class="w-10 h-10 rounded-full object-cover">
+                                    <div>
+                                        <p class="font-medium text-gray-900" data-mock="true">María González</p>
+                                        <p class="text-sm text-gray-500" data-mock="true">Editora de Moda</p>
+                                    </div>
+                                </div>
+                                <button class="bg-gradient-to-r from-primary to-secondary text-white px-6 py-2 rounded-full font-medium hover:shadow-lg transition-all" data-event="click:readArticle" data-mock="true">
+                                    Leer más
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Articles Grid -->
+            <!-- @MAP: articles.map(article => ( -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Article Card 1 -->
+                <article class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group" data-event="click:readArticle">
+                    <!-- Beauty and skincare routine image -->
+                    <img src="https://images.unsplash.com/photo-1556228578-0d85b1a4d571?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Rutina de belleza y cuidado de la piel" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="p-6">
+                        <div class="flex items-center space-x-2 mb-3">
+                            <span class="bg-accent/10 text-accent px-2 py-1 rounded-full text-xs font-medium" data-mock="true">Belleza</span>
+                            <span class="text-xs text-gray-500" data-mock="true">Hace 4 horas</span>
+                        </div>
+                        <h3 class="text-xl font-heading font-semibold text-gray-900 mb-3 leading-tight group-hover:text-primary transition-colors" data-mock="true">
+                            Rutina de belleza matutina para piel radiante
+                        </h3>
+                        <p class="text-gray-600 text-sm mb-4" data-mock="true">
+                            Los secretos mejor guardados para una piel perfecta desde la primera hora del día.
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Autora" class="w-8 h-8 rounded-full object-cover">
+                                <span class="text-sm font-medium text-gray-700" data-mock="true">Ana López</span>
+                            </div>
+                            <div class="flex items-center space-x-3 text-gray-400">
+                                <span class="flex items-center space-x-1 text-xs">
+                                    <i class="fas fa-eye"></i>
+                                    <span data-mock="true">1.2k</span>
+                                </span>
+                                <span class="flex items-center space-x-1 text-xs">
+                                    <i class="fas fa-heart"></i>
+                                    <span data-mock="true">89</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Article Card 2 -->
+                <article class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group" data-event="click:readArticle">
+                    <!-- Healthy lifestyle and nutrition image -->
+                    <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Alimentación saludable y estilo de vida equilibrado" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="p-6">
+                        <div class="flex items-center space-x-2 mb-3">
+                            <span class="bg-secondary/10 text-secondary px-2 py-1 rounded-full text-xs font-medium" data-mock="true">Lifestyle</span>
+                            <span class="text-xs text-gray-500" data-mock="true">Hace 6 horas</span>
+                        </div>
+                        <h3 class="text-xl font-heading font-semibold text-gray-900 mb-3 leading-tight group-hover:text-primary transition-colors" data-mock="true">
+                            Alimentación consciente: el arte de comer bien
+                        </h3>
+                        <p class="text-gray-600 text-sm mb-4" data-mock="true">
+                            Descubre cómo la alimentación consciente puede transformar tu relación con la comida.
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <img src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Autora" class="w-8 h-8 rounded-full object-cover">
+                                <span class="text-sm font-medium text-gray-700" data-mock="true">Carmen Silva</span>
+                            </div>
+                            <div class="flex items-center space-x-3 text-gray-400">
+                                <span class="flex items-center space-x-1 text-xs">
+                                    <i class="fas fa-eye"></i>
+                                    <span data-mock="true">956</span>
+                                </span>
+                                <span class="flex items-center space-x-1 text-xs">
+                                    <i class="fas fa-heart"></i>
+                                    <span data-mock="true">73</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Article Card 3 -->
+                <article class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group" data-event="click:readArticle">
+                    <!-- Career and professional development image -->
+                    <img src="https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Mujer profesional en reunión de trabajo" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="p-6">
+                        <div class="flex items-center space-x-2 mb-3">
+                            <span class="bg-primary/10 text-primary px-2 py-1 rounded-full text-xs font-medium" data-mock="true">Carrera</span>
+                            <span class="text-xs text-gray-500" data-mock="true">Hace 8 horas</span>
+                        </div>
+                        <h3 class="text-xl font-heading font-semibold text-gray-900 mb-3 leading-tight group-hover:text-primary transition-colors" data-mock="true">
+                            Liderazgo femenino en la era digital
+                        </h3>
+                        <p class="text-gray-600 text-sm mb-4" data-mock="true">
+                            Las claves para destacar en el mundo profesional y liderar con autenticidad.
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <img src="https://images.unsplash.com/photo-1506863530036-1efeddceb993?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Autora" class="w-8 h-8 rounded-full object-cover">
+                                <span class="text-sm font-medium text-gray-700" data-mock="true">Isabel Martínez</span>
+                            </div>
+                            <div class="flex items-center space-x-3 text-gray-400">
+                                <span class="flex items-center space-x-1 text-xs">
+                                    <i class="fas fa-eye"></i>
+                                    <span data-mock="true">2.1k</span>
+                                </span>
+                                <span class="flex items-center space-x-1 text-xs">
+                                    <i class="fas fa-heart"></i>
+                                    <span data-mock="true">145</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Article Card 4 -->
+                <article class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group" data-event="click:readArticle">
+                    <!-- Fitness and wellness image -->
+                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Mujer haciendo yoga y ejercicio" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="p-6">
+                        <div class="flex items-center space-x-2 mb-3">
+                            <span class="bg-accent/10 text-accent px-2 py-1 rounded-full text-xs font-medium" data-mock="true">Bienestar</span>
+                            <span class="text-xs text-gray-500" data-mock="true">Hace 12 horas</span>
+                        </div>
+                        <h3 class="text-xl font-heading font-semibold text-gray-900 mb-3 leading-tight group-hover:text-primary transition-colors" data-mock="true">
+                            Yoga para principiantes: encuentra tu equilibrio
+                        </h3>
+                        <p class="text-gray-600 text-sm mb-4" data-mock="true">
+                            Una guía completa para comenzar tu práctica de yoga y mejorar tu bienestar.
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <img src="https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Autora" class="w-8 h-8 rounded-full object-cover">
+                                <span class="text-sm font-medium text-gray-700" data-mock="true">Sofía Ramos</span>
+                            </div>
+                            <div class="flex items-center space-x-3 text-gray-400">
+                                <span class="flex items-center space-x-1 text-xs">
+                                    <i class="fas fa-eye"></i>
+                                    <span data-mock="true">1.5k</span>
+                                </span>
+                                <span class="flex items-center space-x-1 text-xs">
+                                    <i class="fas fa-heart"></i>
+                                    <span data-mock="true">98</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Article Card 5 -->
+                <article class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group" data-event="click:readArticle">
+                    <!-- Travel and adventure image -->
+                    <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Viajes y aventuras para mujeres independientes" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="p-6">
+                        <div class="flex items-center space-x-2 mb-3">
+                            <span class="bg-secondary/10 text-secondary px-2 py-1 rounded-full text-xs font-medium" data-mock="true">Viajes</span>
+                            <span class="text-xs text-gray-500" data-mock="true">Hace 1 día</span>
+                        </div>
+                        <h3 class="text-xl font-heading font-semibold text-gray-900 mb-3 leading-tight group-hover:text-primary transition-colors" data-mock="true">
+                            Destinos seguros para mujeres viajeras
+                        </h3>
+                        <p class="text-gray-600 text-sm mb-4" data-mock="true">
+                            Explora el mundo con confianza: los mejores destinos para aventureras independientes.
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Autora" class="w-8 h-8 rounded-full object-cover">
+                                <span class="text-sm font-medium text-gray-700" data-mock="true">Elena Vargas</span>
+                            </div>
+                            <div class="flex items-center space-x-3 text-gray-400">
+                                <span class="flex items-center space-x-1 text-xs">
+                                    <i class="fas fa-eye"></i>
+                                    <span data-mock="true">3.2k</span>
+                                </span>
+                                <span class="flex items-center space-x-1 text-xs">
+                                    <i class="fas fa-heart"></i>
+                                    <span data-mock="true">201</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Article Card 6 -->
+                <article class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group" data-event="click:readArticle">
+                    <!-- Technology and innovation image -->
+                    <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Mujeres en tecnología e innovación" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="p-6">
+                        <div class="flex items-center space-x-2 mb-3">
+                            <span class="bg-primary/10 text-primary px-2 py-1 rounded-full text-xs font-medium" data-mock="true">Tecnología</span>
+                            <span class="text-xs text-gray-500" data-mock="true">Hace 1 día</span>
+                        </div>
+                        <h3 class="text-xl font-heading font-semibold text-gray-900 mb-3 leading-tight group-hover:text-primary transition-colors" data-mock="true">
+                            Mujeres que están cambiando el mundo tech
+                        </h3>
+                        <p class="text-gray-600 text-sm mb-4" data-mock="true">
+                            Conoce a las pioneras que están revolucionando la industria tecnológica.
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <img src="https://images.unsplash.com/photo-1485893086445-ed75865251e0?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Autora" class="w-8 h-8 rounded-full object-cover">
+                                <span class="text-sm font-medium text-gray-700" data-mock="true">Lucía Torres</span>
+                            </div>
+                            <div class="flex items-center space-x-3 text-gray-400">
+                                <span class="flex items-center space-x-1 text-xs">
+                                    <i class="fas fa-eye"></i>
+                                    <span data-mock="true">2.8k</span>
+                                </span>
+                                <span class="flex items-center space-x-1 text-xs">
+                                    <i class="fas fa-heart"></i>
+                                    <span data-mock="true">167</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <!-- @END_MAP )) -->
+
+            <!-- Load More Button -->
+            <div class="text-center mt-12">
+                <button class="bg-gradient-to-r from-primary to-secondary text-white px-8 py-3 rounded-full font-medium hover:shadow-lg transition-all" data-event="click:loadMore">
+                    Ver más artículos
+                </button>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: NewsGrid -->
+
+    <!-- @COMPONENT: Newsletter -->
+    <section class="py-16 bg-gradient-to-r from-primary/5 to-secondary/5">
+        <div class="container mx-auto px-4 text-center">
+            <div class="max-w-2xl mx-auto">
+                <h2 class="text-4xl font-heading font-bold text-gray-900 mb-4">No te pierdas nada</h2>
+                <p class="text-xl text-gray-600 mb-8" data-mock="true">
+                    Suscríbete a nuestro newsletter y recibe las últimas tendencias directamente en tu inbox
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <input type="email" placeholder="tu@email.com" class="flex-1 max-w-sm px-6 py-3 rounded-full border border-gray-200 focus:ring-2 focus:ring-primary focus:border-transparent outline-none" data-mock="true">
+                    <button class="bg-gradient-to-r from-primary to-secondary text-white px-8 py-3 rounded-full font-medium hover:shadow-lg transition-all whitespace-nowrap" data-event="click:subscribe">
+                        Suscribirse
+                    </button>
+                </div>
+                <p class="text-sm text-gray-500 mt-4" data-mock="true">
+                    No spam. Puedes cancelar en cualquier momento.
+                </p>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Newsletter -->
+
+    <!-- @COMPONENT: Footer -->
+    <footer class="bg-gray-900 text-white py-16">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="text-2xl font-heading font-bold mb-4">
+                        28WH <span class="text-primary">news</span>
+                    </div>
+                    <p class="text-gray-400 mb-6" data-mock="true">
+                        Tu revista digital femenina con las últimas tendencias y noticias de actualidad.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fab fa-facebook text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fab fa-pinterest text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Categorías</h4>
+                    <div class="space-y-2">
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors" data-mock="true">Moda</a>
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors" data-mock="true">Belleza</a>
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors" data-mock="true">Lifestyle</a>
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors" data-mock="true">Carrera</a>
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors" data-mock="true">Viajes</a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Empresa</h4>
+                    <div class="space-y-2">
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors" data-mock="true">Sobre nosotras</a>
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors" data-mock="true">Contacto</a>
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors" data-mock="true">Publicidad</a>
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors" data-mock="true">Términos de uso</a>
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors" data-mock="true">Privacidad</a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Contacto</h4>
+                    <div class="space-y-2 text-gray-400">
+                        <p data-mock="true">
+                            <i class="fas fa-envelope mr-2"></i>
+                            hola@28whnews.com
+                        </p>
+                        <p data-mock="true">
+                            <i class="fas fa-phone mr-2"></i>
+                            +34 900 123 456
+                        </p>
+                        <p data-mock="true">
+                            <i class="fas fa-map-marker-alt mr-2"></i>
+                            Madrid, España
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8 mt-8 text-center text-gray-400">
+                <p data-mock="true">&copy; 2024 28WH News. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <!-- @COMPONENT: LoginModal -->
+    <div class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden" id="loginModal">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-2xl p-8 max-w-md w-full relative">
+                <button class="absolute top-4 right-4 text-gray-400 hover:text-gray-600" data-event="click:closeLogin">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+                
+                <div class="text-center mb-8">
+                    <div class="text-2xl font-heading font-bold text-primary mb-2">28WH news</div>
+                    <h3 class="text-2xl font-heading font-bold text-gray-900 mb-2">¡Bienvenida!</h3>
+                    <p class="text-gray-600" data-mock="true">Inicia sesión para acceder a contenido exclusivo</p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- TODO: Implement authentication logic -->
+                    <button class="w-full bg-gradient-to-r from-primary to-secondary text-white py-3 rounded-full font-medium hover:shadow-lg transition-all" data-event="click:loginWithAuth">
+                        <i class="fas fa-user mr-2"></i>
+                        Iniciar sesión
+                    </button>
+                    
+                    <div class="text-center">
+                        <span class="text-gray-400 text-sm" data-mock="true">¿No tienes cuenta?</span>
+                        <button class="text-primary font-medium ml-1" data-event="click:showRegister" data-mock="true">Regístrate</button>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <p class="text-xs text-gray-400" data-mock="true">
+                        Al continuar, aceptas nuestros términos de servicio y política de privacidad
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: LoginModal -->
+
+    <script>
+    (function() {
+        // Basic UI interactions for demo purposes
+        // TODO: Implement business logic, API calls, and state management
+        
+        const loginButton = document.querySelector('[data-event="click:showLogin"]');
+        const loginModal = document.getElementById('loginModal');
+        const closeButton = document.querySelector('[data-event="click:closeLogin"]');
+        const articleCards = document.querySelectorAll('[data-event="click:readArticle"]');
+        
+        // Show login modal
+        if (loginButton && loginModal) {
+            loginButton.addEventListener('click', () => {
+                loginModal.classList.remove('hidden');
+            });
+        }
+        
+        // Close login modal
+        if (closeButton && loginModal) {
+            closeButton.addEventListener('click', () => {
+                loginModal.classList.add('hidden');
+            });
+        }
+        
+        // Close modal when clicking outside
+        if (loginModal) {
+            loginModal.addEventListener('click', (e) => {
+                if (e.target === loginModal) {
+                    loginModal.classList.add('hidden');
+                }
+            });
+        }
+        
+        // Article card interactions
+        articleCards.forEach(card => {
+            card.addEventListener('click', () => {
+                // TODO: Navigate to full article page or show article modal
+                console.log('Navigate to article details');
+            });
+        });
+        
+        // Mobile menu toggle (placeholder)
+        const mobileMenuButton = document.querySelector('.md\\:hidden button');
+        if (mobileMenuButton) {
+            mobileMenuButton.addEventListener('click', () => {
+                // TODO: Toggle mobile navigation menu
+                console.log('Toggle mobile menu');
+            });
+        }
+    })();
+    </script>
+</body>
+</html>
